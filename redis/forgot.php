@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="/sell-shop-SPU/public/CSS/storefront.css?v=5">
     <style>
         * { font-family: 'Inter', sans-serif; }
         h1, h2, h3, .heading { font-family: 'Montserrat', sans-serif; }
@@ -21,7 +22,7 @@
         .input-glass:focus { background: rgba(255, 255, 255, 0.12); border-color: rgba(99, 102, 241, 0.6); }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center px-4 py-8">
+<body class="storefront-body min-h-screen flex items-center justify-center px-4 py-8">
     <div class="glass-form rounded-3xl p-8 w-full max-w-md shadow-2xl border border-indigo-500/20">
         <div class="text-center mb-6">
             <img src="/sell-shop-SPU/media/image/other/logo.png" alt="logo" class="w-20 h-20 mx-auto mb-3" onerror="this.style.display='none'">

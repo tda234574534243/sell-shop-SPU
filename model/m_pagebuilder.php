@@ -3,6 +3,11 @@ class M_pagebuilder {
     private $dataFile = __DIR__ . '/../public/DATA/pages.json';
     private $historyFile = __DIR__ . '/../public/DATA/pages_history.json';
     private $maxHistoryItems = 50; // Lưu tối đa 50 lần thay đổi
+    private $allowedBlockTypes = [
+        'banner', 'featured_products', 'announcement', 'vouchers', 'text',
+        'html', 'richtext', 'gallery', 'hero', 'contact', 'testimonials'
+    ];
+    private $allowedSections = ['left', 'center', 'right'];
     
     private $defaultPages = [
         'homepage' => [
@@ -108,13 +113,20 @@ class M_pagebuilder {
      */
     public function createPage($slug, $title) {
         // Validate slug to prevent path traversal and invalid filenames
-        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $slug)) {
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $slug) || trim($title) === '') {
             error_log("Invalid page slug attempted: {$slug}");
             return false;
         }
         $data = $this->getData();
         if (isset($data['pages'][$slug])) {
             return false; // Page đã tồn tại
+        }
+
+        $rootDir = dirname(dirname(__FILE__));
+        $filePath = $rootDir . DIRECTORY_SEPARATOR . $slug . '.php';
+        if (file_exists($filePath)) {
+            error_log("Cannot create page '{$slug}': a PHP route already exists");
+            return false;
         }
         
         $now = date('Y-m-d H:i:s');
@@ -126,16 +138,19 @@ class M_pagebuilder {
             'updatedAt' => $now,
             'blocks' => []
         ];
-        
-        // Lưu vào JSON
-        $result = $this->saveData($data);
-        
-        // Tạo file PHP cho trang mới
-        if ($result) {
-            $this->createPageFile($slug, $title);
+
+        if (!$this->createPageFile($slug, $title)) {
+            return false;
         }
-        
-        return $result;
+
+        if (!$this->saveData($data)) {
+            if (file_exists($filePath) && strpos(file_get_contents($filePath), 'Page Builder generated page') !== false) {
+                unlink($filePath);
+            }
+            return false;
+        }
+
+        return true;
     }
     
     /**
@@ -156,7 +171,8 @@ class M_pagebuilder {
             }
             
             // Template PHP cho trang mới (Tailwind + glass styling)
-            $phpContent = '<?php include(\'template/head.php\') ?>
+            $phpContent = '<?php /* Page Builder generated page */ ?>
+<?php include(\'template/head.php\') ?>
 <?php include(\'template/header.php\') ?>
 <?php include(\'template/toastMess.php\') ?>
 <?php
@@ -277,7 +293,10 @@ class M_pagebuilder {
 <?php include(\'template/footer.php\') ?>
 ';
             
-            file_put_contents($filePath, $phpContent);
+            if (file_put_contents($filePath, $phpContent, LOCK_EX) === false) {
+                error_log("Failed to create page file: {$filePath}");
+                return false;
+            }
             return true;
         } catch (Exception $e) {
             error_log("Error creating page file for slug '{$slug}': " . $e->getMessage());
@@ -331,7 +350,7 @@ class M_pagebuilder {
     public function deletePage($slug) {
         try {
             // Validate slug
-            if (!preg_match('/^[a-zA-Z0-9_-]+$/', $slug)) {
+            if (!preg_match('/^[a-zA-Z0-9_-]+$/', $slug) || $slug === 'homepage') {
                 error_log("Invalid page slug for delete: {$slug}");
                 return false;
             }
@@ -341,25 +360,31 @@ class M_pagebuilder {
                 return false;
             }
             
-            // Xóa file PHP nếu tồn tại
-            try {
-                $rootDir = dirname(dirname(__FILE__));
-                $filePath = $rootDir . DIRECTORY_SEPARATOR . $slug . '.php';
-                if (file_exists($filePath)) {
-                    unlink($filePath);
-                }
-            } catch (Exception $fileError) {
-                error_log("Error deleting page file for slug '{$slug}': " . $fileError->getMessage());
-            }
-            
             unset($data['pages'][$slug]);
-            $result = $this->saveData($data);
-            
-            if (!$result) {
+            if (!$this->saveData($data)) {
                 error_log("Failed to save data after deleting page: '{$slug}'");
+                return false;
             }
-            
-            return $result;
+
+            $history = $this->getHistoryData();
+            if (isset($history[$slug])) {
+                unset($history[$slug]);
+                if (!$this->saveHistoryData($history)) {
+                    error_log("Failed to clear history for deleted page: '{$slug}'");
+                }
+            }
+
+            $rootDir = dirname(dirname(__FILE__));
+            $filePath = $rootDir . DIRECTORY_SEPARATOR . $slug . '.php';
+            if (file_exists($filePath)) {
+                $fileContents = file_get_contents($filePath);
+                if ($fileContents !== false && strpos($fileContents, 'Page Builder generated page') !== false
+                    && !unlink($filePath)) {
+                    error_log("Failed to remove generated page file: {$filePath}");
+                }
+            }
+
+            return true;
         } catch (Exception $e) {
             error_log("Error deleting page '{$slug}': " . $e->getMessage());
             return false;
@@ -425,6 +450,12 @@ class M_pagebuilder {
      * Thêm block vào page
      */
     public function addBlock($pageSlug, $type, $data = [], $section = 'center') {
+        if (!in_array($type, $this->allowedBlockTypes, true)
+            || !in_array($section, $this->allowedSections, true)
+            || !is_array($data)) {
+            return false;
+        }
+
         $data_obj = $this->getData();
         if (!isset($data_obj['pages'][$pageSlug])) {
             return false;
@@ -448,14 +479,177 @@ class M_pagebuilder {
             'order' => $maxOrder + 1,
             'data' => $data
         ];
+        $page['updatedAt'] = date('Y-m-d H:i:s');
         
         return $this->saveData($data_obj) ? $blockId : false;
+    }
+
+    /**
+     * Duplicate a block immediately after its source in the same section.
+     */
+    public function duplicateBlock($pageSlug, $blockId) {
+        if ($blockId === '') {
+            return false;
+        }
+
+        $data_obj = $this->getData();
+        if (!isset($data_obj['pages'][$pageSlug])
+            || !is_array($data_obj['pages'][$pageSlug]['blocks'] ?? null)) {
+            return false;
+        }
+
+        $page = &$data_obj['pages'][$pageSlug];
+        $sourceIndex = null;
+        $sourceBlock = null;
+        foreach ($page['blocks'] as $index => $block) {
+            if (is_array($block) && ($block['id'] ?? '') === $blockId) {
+                $sourceIndex = $index;
+                $sourceBlock = $block;
+                break;
+            }
+        }
+
+        if ($sourceIndex === null
+            || !in_array($sourceBlock['type'] ?? '', $this->allowedBlockTypes, true)
+            || !is_array($sourceBlock['data'] ?? null)) {
+            return false;
+        }
+
+        $section = $sourceBlock['section'] ?? 'center';
+        if (!in_array($section, $this->allowedSections, true)) {
+            return false;
+        }
+
+        $duplicateOrder = (int)($sourceBlock['order'] ?? 0) + 1;
+        foreach ($page['blocks'] as &$block) {
+            if (($block['section'] ?? 'center') === $section
+                && (int)($block['order'] ?? 0) >= $duplicateOrder) {
+                $block['order'] = (int)($block['order'] ?? 0) + 1;
+            }
+        }
+        unset($block);
+
+        $duplicateId = 'block-' . uniqid();
+        $existingIds = array_column($page['blocks'], 'id');
+        $collisionIndex = 1;
+        while (in_array($duplicateId, $existingIds, true)) {
+            $duplicateId = 'block-' . uniqid() . '-' . $collisionIndex++;
+        }
+
+        $duplicateBlock = $sourceBlock;
+        $duplicateBlock['id'] = $duplicateId;
+        $duplicateBlock['section'] = $section;
+        $duplicateBlock['order'] = $duplicateOrder;
+        array_splice($page['blocks'], $sourceIndex + 1, 0, [$duplicateBlock]);
+
+        $page['updatedAt'] = date('Y-m-d H:i:s');
+        return $this->saveData($data_obj) ? $duplicateId : false;
+    }
+
+    /**
+     * Add a predefined multi-block layout to the center section as one change.
+     */
+    public function addBlockPattern($pageSlug, $patternKey) {
+        $patterns = [
+            'storefront' => [
+                [
+                    'type' => 'hero',
+                    'data' => [
+                        'title' => 'Khám phá bộ sưu tập mới',
+                        'subtitle' => 'Tìm sản phẩm phù hợp với phong cách của bạn.',
+                        'buttonText' => 'Mua ngay',
+                        'buttonLink' => '#products',
+                        'backgroundImage' => '/sell-shop-SPU/media/image/Slider/slider1_1.png'
+                    ]
+                ],
+                [
+                    'type' => 'featured_products',
+                    'data' => [
+                        'title' => 'Sản phẩm nổi bật',
+                        'description' => 'Những sản phẩm được yêu thích tại cửa hàng.'
+                    ]
+                ]
+            ],
+            'promotion' => [
+                [
+                    'type' => 'announcement',
+                    'data' => [
+                        'enabled' => true,
+                        'message' => 'Khám phá các ưu đãi mới nhất tại cửa hàng.',
+                        'type' => 'success'
+                    ]
+                ],
+                [
+                    'type' => 'featured_products',
+                    'data' => [
+                        'title' => 'Gợi ý dành cho bạn',
+                        'description' => 'Xem những sản phẩm đang được quan tâm.'
+                    ]
+                ]
+            ],
+            'about' => [
+                [
+                    'type' => 'hero',
+                    'data' => [
+                        'title' => 'Câu chuyện của chúng tôi',
+                        'subtitle' => 'Chia sẻ điều làm cửa hàng của bạn trở nên khác biệt.',
+                        'buttonText' => 'Khám phá',
+                        'buttonLink' => '#',
+                        'backgroundImage' => '/sell-shop-SPU/media/image/Slider/slider1_1.png'
+                    ]
+                ],
+                [
+                    'type' => 'richtext',
+                    'data' => [
+                        'content' => '<h2>Giá trị chúng tôi theo đuổi</h2><p>Chọn Chỉnh sửa để thay nội dung mẫu bằng câu chuyện của cửa hàng bạn.</p>'
+                    ]
+                ]
+            ]
+        ];
+
+        if (!isset($patterns[$patternKey])) {
+            return false;
+        }
+
+        $data_obj = $this->getData();
+        if (!isset($data_obj['pages'][$pageSlug]) || !is_array($data_obj['pages'][$pageSlug]['blocks'] ?? null)) {
+            return false;
+        }
+
+        $page = &$data_obj['pages'][$pageSlug];
+        $maxOrder = 0;
+        foreach ($page['blocks'] as $block) {
+            if (($block['section'] ?? 'center') === 'center') {
+                $maxOrder = max($maxOrder, (int)($block['order'] ?? 0));
+            }
+        }
+
+        foreach ($patterns[$patternKey] as $index => $block) {
+            if (!in_array($block['type'], $this->allowedBlockTypes, true) || !is_array($block['data'])) {
+                return false;
+            }
+
+            $page['blocks'][] = [
+                'id' => 'block-' . uniqid(),
+                'type' => $block['type'],
+                'section' => 'center',
+                'order' => $maxOrder + $index + 1,
+                'data' => $block['data']
+            ];
+        }
+
+        $page['updatedAt'] = date('Y-m-d H:i:s');
+        return $this->saveData($data_obj) ? count($patterns[$patternKey]) : false;
     }
     
     /**
      * Cập nhật block
      */
     public function updateBlock($pageSlug, $blockId, $data) {
+        if (!is_array($data) || $blockId === '') {
+            return false;
+        }
+
         $data_obj = $this->getData();
         if (!isset($data_obj['pages'][$pageSlug])) {
             return false;
@@ -465,6 +659,7 @@ class M_pagebuilder {
         foreach ($page['blocks'] as &$block) {
             if ($block['id'] === $blockId) {
                 $block['data'] = array_merge($block['data'] ?? [], $data);
+                $page['updatedAt'] = date('Y-m-d H:i:s');
                 return $this->saveData($data_obj);
             }
         }
@@ -482,9 +677,15 @@ class M_pagebuilder {
         }
         
         $page = &$data_obj['pages'][$pageSlug];
+        $originalCount = count($page['blocks'] ?? []);
         $page['blocks'] = array_filter($page['blocks'], function($block) use ($blockId) {
             return $block['id'] !== $blockId;
         });
+        if (count($page['blocks']) === $originalCount) {
+            return false;
+        }
+        $page['blocks'] = array_values($page['blocks']);
+        $page['updatedAt'] = date('Y-m-d H:i:s');
         
         return $this->saveData($data_obj);
     }
@@ -493,38 +694,65 @@ class M_pagebuilder {
      * Sắp xếp lại block (drag & drop)
      */
     public function reorderBlocks($pageSlug, $blockOrder) {
+        if (!is_array($blockOrder)) {
+            return false;
+        }
+
         $data_obj = $this->getData();
         if (!isset($data_obj['pages'][$pageSlug])) {
             return false;
         }
         
         $page = &$data_obj['pages'][$pageSlug];
+        $existingBlocks = $page['blocks'] ?? [];
+        if (count($blockOrder) !== count($existingBlocks)) {
+            return false;
+        }
+
+        $blocksById = [];
+        foreach ($existingBlocks as $block) {
+            if (empty($block['id']) || isset($blocksById[$block['id']])) {
+                return false;
+            }
+            $blocksById[$block['id']] = $block;
+        }
+
+        $seen = [];
+        $sectionOrders = [];
+        $orderedBlocks = [];
         
-        // Handle both old format (array of block IDs) and new format (array of {id, section, order} objects)
-        foreach ($blockOrder as $item) {
+        foreach (array_values($blockOrder) as $item) {
             if (is_string($item)) {
-                // Old format: array of block IDs
                 $blockId = $item;
                 $section = 'center';
-                $order = array_search($blockId, $blockOrder) + 1;
             } else {
-                // New format: {id, section, order} object
+                if (!is_array($item)) {
+                    return false;
+                }
                 $blockId = $item['id'] ?? null;
                 $section = $item['section'] ?? 'center';
-                $order = $item['order'] ?? 1;
             }
             
-            if ($blockId) {
-                foreach ($page['blocks'] as &$block) {
-                    if ($block['id'] === $blockId) {
-                        $block['order'] = $order;
-                        $block['section'] = $section;
-                        break;
-                    }
-                }
+            if (!is_string($blockId)
+                || !isset($blocksById[$blockId])
+                || isset($seen[$blockId])
+                || !in_array($section, $this->allowedSections, true)) {
+                return false;
             }
+
+            $seen[$blockId] = true;
+            $sectionOrders[$section] = ($sectionOrders[$section] ?? 0) + 1;
+            $block = $blocksById[$blockId];
+            $block['section'] = $section;
+            $block['order'] = $sectionOrders[$section];
+            $orderedBlocks[] = $block;
         }
         
+        if (count($seen) !== count($blocksById)) {
+            return false;
+        }
+
+        $page['blocks'] = $orderedBlocks;
         $page['updatedAt'] = date('Y-m-d H:i:s');
         return $this->saveData($data_obj);
     }
@@ -591,7 +819,7 @@ class M_pagebuilder {
                 return false;
             }
             
-            $result = file_put_contents($this->dataFile, $json);
+            $result = file_put_contents($this->dataFile, $json, LOCK_EX);
             
             if ($result === false) {
                 error_log("Failed to write to file: {$this->dataFile} (check file permissions)");
@@ -645,6 +873,57 @@ class M_pagebuilder {
         $history[$pageSlug]['current'] = count($history[$pageSlug]['items']) - 1;
         return $this->saveHistoryData($history);
     }
+
+    /**
+     * Record both sides of a change so the first edit can be undone.
+     */
+    public function recordHistoryTransition($pageSlug, $action, $description, $beforePage) {
+        $data = $this->getData();
+        if (!isset($data['pages'][$pageSlug]) || !is_array($beforePage)) {
+            return false;
+        }
+
+        $history = $this->getHistoryData();
+        if (!isset($history[$pageSlug]) || !is_array($history[$pageSlug]['items'] ?? null)) {
+            $history[$pageSlug] = ['current' => -1, 'items' => []];
+        }
+
+        $items = $history[$pageSlug]['items'];
+        $current = (int)($history[$pageSlug]['current'] ?? -1);
+        if ($current < count($items) - 1) {
+            $items = array_slice($items, 0, $current + 1);
+        }
+
+        $currentData = $current >= 0 && isset($items[$current]['data'])
+            ? $items[$current]['data']
+            : null;
+        if ($currentData !== $beforePage) {
+            $items[] = [
+                'timestamp' => date('Y-m-d H:i:s'),
+                'action' => $action,
+                'description' => 'Trước: ' . $description,
+                'data' => $beforePage
+            ];
+        }
+
+        $items[] = [
+            'timestamp' => date('Y-m-d H:i:s'),
+            'action' => $action,
+            'description' => $description,
+            'data' => $data['pages'][$pageSlug]
+        ];
+
+        if (count($items) > $this->maxHistoryItems) {
+            $items = array_slice($items, -$this->maxHistoryItems);
+        }
+
+        $history[$pageSlug] = [
+            'current' => count($items) - 1,
+            'items' => $items
+        ];
+
+        return $this->saveHistoryData($history);
+    }
     
     /**
      * Undo
@@ -655,12 +934,21 @@ class M_pagebuilder {
             return false;
         }
         
+        $previousIndex = $history[$pageSlug]['current'];
         $history[$pageSlug]['current']--;
-        $this->saveHistoryData($history);
-        
         $data = $this->getData();
         $data['pages'][$pageSlug] = $history[$pageSlug]['items'][$history[$pageSlug]['current']]['data'];
-        return $this->saveData($data);
+        if (!$this->saveData($data)) {
+            return false;
+        }
+
+        if (!$this->saveHistoryData($history)) {
+            $history[$pageSlug]['current'] = $previousIndex;
+            $this->saveHistoryData($history);
+            return false;
+        }
+
+        return true;
     }
     
     /**
@@ -672,12 +960,21 @@ class M_pagebuilder {
             return false;
         }
         
+        $previousIndex = $history[$pageSlug]['current'];
         $history[$pageSlug]['current']++;
-        $this->saveHistoryData($history);
-        
         $data = $this->getData();
         $data['pages'][$pageSlug] = $history[$pageSlug]['items'][$history[$pageSlug]['current']]['data'];
-        return $this->saveData($data);
+        if (!$this->saveData($data)) {
+            return false;
+        }
+
+        if (!$this->saveHistoryData($history)) {
+            $history[$pageSlug]['current'] = $previousIndex;
+            $this->saveHistoryData($history);
+            return false;
+        }
+
+        return true;
     }
     
     /**
@@ -717,7 +1014,7 @@ class M_pagebuilder {
     private function saveHistoryData($data) {
         try {
             $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-            return file_put_contents($this->historyFile, $json) !== false;
+            return file_put_contents($this->historyFile, $json, LOCK_EX) !== false;
         } catch (Exception $e) {
             error_log("Error saving history: " . $e->getMessage());
             return false;

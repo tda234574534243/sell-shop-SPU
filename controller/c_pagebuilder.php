@@ -17,6 +17,11 @@ $pageSlug = $_POST['pageSlug'] ?? $_GET['pageSlug'] ?? '';
 header('Content-Type: application/json');
 
 try {
+    if ($pageSlug !== '' && !preg_match('/^[a-zA-Z0-9_-]+$/', $pageSlug)) {
+        echo json_encode(['success' => false, 'message' => 'Page slug không hợp lệ']);
+        exit;
+    }
+
     switch ($action) {
         // ========== PAGE MANAGEMENT ==========
         case 'getPages':
@@ -34,39 +39,38 @@ try {
             break;
             
         case 'createPage':
-                $title = $_POST['title'] ?? '';
-                $slug = $_POST['slug'] ?? '';
+            $title = trim($_POST['title'] ?? '');
+            $slug = trim($_POST['slug'] ?? '');
 
-                // Basic validation for slug to avoid path traversal
-                if (!preg_match('/^[a-zA-Z0-9_-]+$/', $slug)) {
-                    echo json_encode(['success' => false, 'message' => 'Invalid slug format']);
-                    break;
-                }
-            
-            if (!$title || !$slug) {
-                echo json_encode(['success' => false, 'message' => 'Title and slug required']);
+            if ($title === '' || $slug === '') {
+                echo json_encode(['success' => false, 'message' => 'Tên trang và slug là bắt buộc']);
+                break;
+            }
+            if (mb_strlen($title) > 120) {
+                echo json_encode(['success' => false, 'message' => 'Tên trang không được vượt quá 120 ký tự']);
+                break;
+            }
+            if (!preg_match('/^[a-zA-Z0-9_-]+$/', $slug)) {
+                echo json_encode(['success' => false, 'message' => 'Slug chỉ được chứa chữ cái, số, gạch ngang và gạch dưới']);
                 break;
             }
             
             $result = $m->createPage($slug, $title);
-            $_SESSION['toast'] = [
-                'title' => $result ? 'Thành công' : 'Lỗi',
-                'message' => $result ? 'Tạo trang mới thành công' : 'Trang này đã tồn tại',
-                'type' => $result ? 'success' : 'error',
-                'duration' => 3000
-            ];
-            echo json_encode(['success' => $result]);
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Tạo trang mới thành công' : 'Không thể tạo trang; slug có thể đã tồn tại'
+            ]);
             break;
             
         case 'updatePageTitle':
-            $title = $_POST['title'] ?? '';
-            if (!$title) {
-                echo json_encode(['success' => false, 'message' => 'Title required']);
+            $title = trim($_POST['title'] ?? '');
+            if ($title === '' || mb_strlen($title) > 120) {
+                echo json_encode(['success' => false, 'message' => 'Tên trang phải có từ 1 đến 120 ký tự']);
                 break;
             }
             
             $result = $m->updatePageTitle($pageSlug, $title);
-            echo json_encode(['success' => $result]);
+            echo json_encode(['success' => $result, 'message' => $result ? 'Đã cập nhật tên trang' : 'Không tìm thấy trang']);
             break;
             
         case 'deletePage':
@@ -86,12 +90,6 @@ try {
             }
             
             $result = $m->deletePage($pageSlug);
-            $_SESSION['toast'] = [
-                'title' => $result ? 'Thành công' : 'Lỗi',
-                'message' => $result ? 'Xóa trang thành công' : 'Lỗi khi xóa trang (có thể do quyền tập tin)',
-                'type' => $result ? 'success' : 'error',
-                'duration' => 3000
-            ];
             echo json_encode(['success' => $result, 'message' => $result ? 'Xóa trang thành công' : 'Lỗi khi xóa trang']);
             break;
             
@@ -110,15 +108,60 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Block type required']);
                 break;
             }
+            if (!is_array($data)) {
+                echo json_encode(['success' => false, 'message' => 'Dữ liệu block không hợp lệ']);
+                break;
+            }
             
+            $beforePage = $m->getPage($pageSlug);
             $blockId = $m->addBlock($pageSlug, $type, $data, $section);
-            $_SESSION['toast'] = [
-                'title' => 'Thành công',
-                'message' => 'Thêm block mới thành công',
-                'type' => 'success',
-                'duration' => 3000
-            ];
-            echo json_encode(['success' => $blockId !== false, 'blockId' => $blockId]);
+            $success = $blockId !== false;
+            $historySaved = $success && $beforePage
+                ? $m->recordHistoryTransition($pageSlug, 'addBlock', 'Thêm block ' . $type, $beforePage)
+                : false;
+            echo json_encode([
+                'success' => $success,
+                'blockId' => $blockId,
+                'historySaved' => $historySaved,
+                'message' => $success ? 'Đã thêm block' : 'Không thể thêm block; hãy kiểm tra loại block và khu vực'
+            ]);
+            break;
+
+        case 'duplicateBlock':
+            $blockId = $_POST['blockId'] ?? '';
+            if ($blockId === '') {
+                echo json_encode(['success' => false, 'message' => 'Block ID required']);
+                break;
+            }
+
+            $beforePage = $m->getPage($pageSlug);
+            $duplicateId = $m->duplicateBlock($pageSlug, $blockId);
+            $success = $duplicateId !== false;
+            $historySaved = $success && $beforePage
+                ? $m->recordHistoryTransition($pageSlug, 'duplicateBlock', 'Nhân bản block', $beforePage)
+                : false;
+            echo json_encode([
+                'success' => $success,
+                'blockId' => $duplicateId,
+                'historySaved' => $historySaved,
+                'message' => $success ? 'Đã nhân bản block' : 'Không tìm thấy block để nhân bản'
+            ]);
+            break;
+
+        case 'addBlockPattern':
+            $patternKey = $_POST['pattern'] ?? '';
+            $beforePage = $m->getPage($pageSlug);
+            $blockCount = $m->addBlockPattern($pageSlug, $patternKey);
+            $success = $blockCount !== false;
+            $historySaved = $success && $beforePage
+                ? $m->recordHistoryTransition($pageSlug, 'addBlockPattern', 'Chèn bố cục mẫu', $beforePage)
+                : false;
+            echo json_encode([
+                'success' => $success,
+                'blockCount' => $success ? $blockCount : 0,
+                'historySaved' => $historySaved,
+                'message' => $success ? 'Đã chèn bố cục mẫu' : 'Bố cục mẫu không hợp lệ hoặc không thể chèn'
+            ]);
             break;
             
         case 'updateBlock':
@@ -129,9 +172,21 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Block ID required']);
                 break;
             }
+            if (!is_array($data)) {
+                echo json_encode(['success' => false, 'message' => 'Dữ liệu block không hợp lệ']);
+                break;
+            }
             
+            $beforePage = $m->getPage($pageSlug);
             $result = $m->updateBlock($pageSlug, $blockId, $data);
-            echo json_encode(['success' => $result]);
+            $historySaved = $result && $beforePage
+                ? $m->recordHistoryTransition($pageSlug, 'updateBlock', 'Cập nhật block', $beforePage)
+                : false;
+            echo json_encode([
+                'success' => $result,
+                'historySaved' => $historySaved,
+                'message' => $result ? 'Đã cập nhật block' : 'Không tìm thấy block hoặc dữ liệu không hợp lệ'
+            ]);
             break;
             
         case 'deleteBlock':
@@ -141,14 +196,16 @@ try {
                 break;
             }
             
+            $beforePage = $m->getPage($pageSlug);
             $result = $m->deleteBlock($pageSlug, $blockId);
-            $_SESSION['toast'] = [
-                'title' => $result ? 'Thành công' : 'Lỗi',
-                'message' => $result ? 'Xóa block thành công' : 'Lỗi khi xóa block',
-                'type' => $result ? 'success' : 'error',
-                'duration' => 3000
-            ];
-            echo json_encode(['success' => $result]);
+            $historySaved = $result && $beforePage
+                ? $m->recordHistoryTransition($pageSlug, 'deleteBlock', 'Xóa block', $beforePage)
+                : false;
+            echo json_encode([
+                'success' => $result,
+                'historySaved' => $historySaved,
+                'message' => $result ? 'Đã xóa block' : 'Không tìm thấy block'
+            ]);
             break;
             
         case 'reorderBlocks':
@@ -162,8 +219,16 @@ try {
                 break;
             }
             
+            $beforePage = $m->getPage($pageSlug);
             $result = $m->reorderBlocks($pageSlug, $blockOrder);
-            echo json_encode(['success' => $result]);
+            $historySaved = $result && $beforePage
+                ? $m->recordHistoryTransition($pageSlug, 'reorderBlocks', 'Sắp xếp blocks', $beforePage)
+                : false;
+            echo json_encode([
+                'success' => $result,
+                'historySaved' => $historySaved,
+                'message' => $result ? 'Đã lưu thứ tự blocks' : 'Thứ tự block không hợp lệ'
+            ]);
             break;
             
         case 'uploadImage':
@@ -179,19 +244,25 @@ try {
             }
             
             $file = $_FILES['image'];
-            $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-            
-            if (!in_array($file['type'], $allowedTypes)) {
-                echo json_encode(['success' => false, 'message' => 'Chỉ hỗ trợ JPG, PNG, GIF, WebP']);
-                break;
-            }
-            
             if ($file['size'] > 5 * 1024 * 1024) {
                 echo json_encode(['success' => false, 'message' => 'File quá lớn (max 5MB)']);
                 break;
             }
+
+            $imageInfo = @getimagesize($file['tmp_name']);
+            $extensionByMime = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/gif' => 'gif',
+                'image/webp' => 'webp'
+            ];
+            $mimeType = $imageInfo['mime'] ?? '';
+            if (!$imageInfo || !isset($extensionByMime[$mimeType])) {
+                echo json_encode(['success' => false, 'message' => 'Chỉ hỗ trợ JPG, PNG, GIF, WebP']);
+                break;
+            }
             
-            $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $ext = $extensionByMime[$mimeType];
             $filename = 'img_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
             $targetPath = $uploadDir . $filename;
             
@@ -211,12 +282,10 @@ try {
             }
             
             $result = $m->updatePageStatus($pageSlug, $status);
-            $_SESSION['toast'] = [
-                'title' => $result ? 'Thành công' : 'Lỗi',
-                'message' => $result ? 'Cập nhật trạng thái thành công' : 'Không thể cập nhật trạng thái',
-                'type' => $result ? 'success' : 'error'
-            ];
-            echo json_encode(['success' => $result]);
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Cập nhật trạng thái thành công' : 'Trạng thái không hợp lệ hoặc không tìm thấy trang'
+            ]);
             break;
             
         case 'saveHistory':
@@ -245,6 +314,7 @@ try {
             echo json_encode(['success' => false, 'message' => 'Unknown action']);
     }
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+    error_log('Page Builder API error: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'message' => 'Không thể xử lý yêu cầu Page Builder']);
 }
 ?>

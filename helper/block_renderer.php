@@ -11,7 +11,7 @@ function renderBlock($block, $pageContext = []) {
         case 'banner':
             return renderBannerBlock($data);
         case 'featured_products':
-            return renderFeaturedProductsBlock($data);
+            return renderFeaturedProductsBlock($data, $pageContext);
         case 'announcement':
             return renderAnnouncementBlock($data);
         case 'vouchers':
@@ -56,7 +56,7 @@ function renderBannerBlock($data) {
 HTML;
 }
 
-function renderFeaturedProductsBlock($data) {
+function renderFeaturedProductsBlock($data, $pageContext = []) {
     $title = $data['title'] ?? 'Sản phẩm nổi bật';
     $description = $data['description'] ?? '';
     
@@ -75,17 +75,27 @@ HTML;
     if ($products && $products->num_rows > 0) {
         while ($p = $products->fetch_assoc()) {
             $price = number_format($p['GiaTien'], 0, ',', '.');
+            $imagePath = (string)($p['ImageSP'] ?? '');
+            $productId = htmlspecialchars((string)($p['MaSP'] ?? ''), ENT_QUOTES, 'UTF-8');
+            $productName = htmlspecialchars((string)($p['TenSP'] ?? ''), ENT_QUOTES, 'UTF-8');
+            if (!empty($pageContext['preview']) && $imagePath !== '' && $imagePath[0] !== '/'
+                && !preg_match('/^[a-z][a-z0-9+.-]*:\\/\\//i', $imagePath)) {
+                $imagePath = '../' . $imagePath;
+            }
+            $imagePath = htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8');
+            $detailPath = !empty($pageContext['preview']) ? '../product_detail.php' : 'product_detail.php';
+            $cartPath = !empty($pageContext['preview']) ? '../controller/c_addToCart.php' : 'controller/c_addToCart.php';
             $html .= <<<HTML
             <div class="group soft-shadow glass-effect rounded-2xl overflow-hidden p-4">
                 <div class="relative mb-4 h-40 flex items-center justify-center bg-slate-800 rounded-lg">
-                    <img src="{$p['ImageSP']}" alt="{$p['TenSP']}" class="h-full w-full object-contain transition group-hover:scale-105">
+                    <img src="$imagePath" alt="$productName" class="h-full w-full object-contain transition group-hover:scale-105">
                 </div>
-                <p class="text-slate-300 font-semibold text-sm line-clamp-2 mb-2">{$p['TenSP']}</p>
+                <p class="text-slate-300 font-semibold text-sm line-clamp-2 mb-2">$productName</p>
                 <p class="text-rose-400 font-bold text-lg mb-3">{$price}đ</p>
                 <div class="flex gap-2 text-xs">
-                    <a href="product_detail.php?id={$p['MaSP']}" class="flex-1 px-3 py-2 rounded-lg border border-indigo-500/50 text-indigo-400 hover:bg-indigo-500/20 text-center">Chi Tiết</a>
-                    <form method="post" action="controller/c_addToCart.php" style="display:contents;">
-                        <input type="hidden" name="product_id" value="{$p['MaSP']}">
+                    <a href="$detailPath?id=$productId" class="flex-1 px-3 py-2 rounded-lg border border-indigo-500/50 text-indigo-400 hover:bg-indigo-500/20 text-center">Chi Tiết</a>
+                    <form method="post" action="$cartPath" style="display:contents;">
+                        <input type="hidden" name="product_id" value="$productId">
                         <input type="hidden" name="quantity" value="1">
                         <button type="submit" class="flex-1 px-3 py-2 rounded-lg bg-gradient-to-r from-indigo-500 to-indigo-600 text-white">Thêm</button>
                     </form>

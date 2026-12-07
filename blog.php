@@ -41,7 +41,7 @@
     }
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="storefront-builder-layout max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-12 gap-6">
         <aside class="col-span-12 lg:col-span-2 hidden lg:block">
             <div class="space-y-4">
@@ -73,17 +73,21 @@
             </div>
         </aside>
 
-        <main class="col-span-12 lg:col-span-8">
+        <main class="storefront-builder-main col-span-12 lg:col-span-8">
             <div class="soft-shadow glass-effect rounded-2xl p-6">
                 <?php if (!empty($centerBlocks)): ?>
                     <?php foreach ($centerBlocks as $block): ?>
                         <div class="mb-4"><?= renderBlock($block) ?></div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div class="soft-shadow glass-effect rounded-2xl p-6 text-slate-200">
-                        <h3 class="font-montserrat text-xl font-bold mb-2">Blog</h3>
-                        <p class="text-slate-300">Sử dụng Page Builder trong Admin để thêm nội dung cho trang này.</p>
-                        <p class="text-slate-400 text-sm mt-3">Vào <strong>Admin &gt; Quản lý trang &gt; blog</strong> để bắt đầu chỉnh sửa.</p>
+                    <div class="storefront-page-placeholder soft-shadow glass-effect rounded-2xl p-6 sm:p-8 text-slate-200">
+                        <div class="storefront-placeholder-icon"><i class="fa-solid fa-newspaper" aria-hidden="true"></i></div>
+                        <div>
+                            <p class="text-xs uppercase tracking-[.18em] text-indigo-300 font-semibold mb-2">Góc công nghệ</p>
+                            <h1 class="font-montserrat text-2xl sm:text-3xl font-bold text-slate-100 mb-3">Bài viết mới sẽ sớm có mặt</h1>
+                            <p class="text-slate-300 mb-5">Chúng tôi đang chuẩn bị nội dung hữu ích về sản phẩm và công nghệ. Trong lúc chờ, hãy khám phá các sản phẩm đang có tại cửa hàng.</p>
+                            <a href="index.php" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 transition">Khám phá sản phẩm <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i></a>
+                        </div>
                     </div>
                 <?php endif; ?>
             </div>
@@ -96,7 +100,7 @@
                     <div>
                         <?php if($totalCartQty > 0): ?>
                             <p class="text-sm text-slate-300 mb-2">Bạn đang có <strong class="text-rose-400"><?= $totalCartQty ?></strong> món.</p>
-                            <a href="cart.php" class="inline-block w-full text-center px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 text-white text-sm font-semibold">THANH TOÁN</a>
+                            <a href="payProduct.php" class="inline-block w-full text-center px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 text-white text-sm font-semibold">THANH TOÁN</a>
                         <?php else: ?>
                             <p class="text-slate-400 text-sm">Chưa có sản phẩm nào.</p>
                         <?php endif; ?>

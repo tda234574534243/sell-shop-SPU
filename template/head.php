@@ -1,5 +1,13 @@
+<?php
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $scriptPath = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
+    $isStorefrontPage = strpos($scriptPath, '/admin/') === false;
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= $isStorefrontPage ? 'vi' : 'en' ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -91,6 +99,9 @@
         #footer a { transition: color 0.3s ease; }
         #footer a:hover { color: #818cf8; }
     </style>
+    <?php if ($isStorefrontPage): ?>
+        <link rel="stylesheet" href="/sell-shop-SPU/public/CSS/storefront.css?v=5">
+    <?php endif; ?>
     <?php
         // Track user activity on every page
         if (file_exists(__DIR__ . '/../helper/user_tracking.php')) {
@@ -102,6 +113,6 @@
         }
     ?>
 </head>
-<body>
+<body<?= $isStorefrontPage ? ' class="storefront-body"' : '' ?>>
     <!-- Toast Container -->
     <div id="toastcs"></div>

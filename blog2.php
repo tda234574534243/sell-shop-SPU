@@ -47,8 +47,8 @@
     }
 </style>
 
-<main class="py-4">
-    <div class="grid grid-cols-1 md:grid-cols-[16rem_1fr_16rem] gap-4 px-4 max-w-7xl mx-auto">
+<main class="storefront-builder-layout py-6 sm:py-8">
+    <div class="grid grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)_16rem] gap-4 px-4 max-w-7xl mx-auto">
         <!-- Left Sidebar -->
         <aside class="hidden md:block">
             <div class="space-y-3">
@@ -85,7 +85,7 @@
         </aside>
 
         <!-- Main Content -->
-        <main>
+        <div class="storefront-builder-main min-w-0">
             <div class="main__container">
                 <?php if (!empty($centerBlocks)): ?>
                     <!-- Page Builder Blocks -->
@@ -94,15 +94,18 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <!-- Default Content -->
-                    <div class="glass-effect soft-shadow rounded-2xl p-6 border border-indigo-500/20 bg-indigo-600/5">
-                        <h4 class="font-montserrat text-2xl font-bold text-indigo-300 mb-2">blog2</h4>
-                        <p class="text-slate-300 mb-3">Sử dụng Page Builder trong Admin để thêm nội dung cho trang này.</p>
-                        <hr class="border-slate-700/30 my-3">
-                        <p class="text-slate-400 text-sm mb-0">Vào <strong class="text-slate-200">Admin > Quản lý trang > blog2</strong> để bắt đầu chỉnh sửa.</p>
+                    <div class="storefront-page-placeholder glass-effect soft-shadow rounded-2xl p-6 sm:p-8 border border-indigo-500/20">
+                        <div class="storefront-placeholder-icon"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></div>
+                        <div>
+                            <p class="text-xs uppercase tracking-[.18em] text-indigo-300 font-semibold mb-2">Góc công nghệ</p>
+                            <h1 class="font-montserrat text-2xl sm:text-3xl font-bold text-slate-100 mb-3">Nội dung đang được chuẩn bị</h1>
+                            <p class="text-slate-300 mb-5">Các bài viết chia sẻ kiến thức và mẹo chọn thiết bị sẽ sớm được cập nhật tại đây.</p>
+                            <a href="index.php" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 transition">Xem sản phẩm <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i></a>
+                        </div>
                     </div>
                 <?php endif; ?>
             </div>
-        </main>
+        </div>
 
         <!-- Right Sidebar -->
         <aside class="hidden md:block">
@@ -115,15 +118,5 @@
         </aside>
     </div>
 </main>
-
-        <aside class="col-lg-2 d-none d-lg-block">
-            <div class="side-promo">
-                <?php if (!empty($rightBlocks)): foreach ($rightBlocks as $block): ?>
-                    <div class="mb-3"><?= renderBlock($block) ?></div>
-                <?php endforeach; endif; ?>
-            </div>
-        </aside>
-    </div>
-</div>
 
 <?php include('template/footer.php') ?>

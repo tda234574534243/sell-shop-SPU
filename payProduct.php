@@ -156,56 +156,67 @@ a.cancel-payment:hover {
 }
 </style>
 
-<body>
-    <main class="py-8 px-4">
+    <main class="storefront-cart-page py-8 px-4">
         <div class="max-w-4xl mx-auto">
-            <section class="soft-shadow glass-effect rounded-2xl p-6 mb-6">
-                <h2 class="text-xl font-semibold text-slate-100 mb-4">Giỏ hàng của bạn</h2>
+            <section class="storefront-cart-panel soft-shadow glass-effect rounded-2xl p-4 sm:p-6 mb-6">
+                <div class="mb-5">
+                    <p class="text-xs uppercase tracking-[.18em] text-indigo-300 font-semibold mb-2">Đơn hàng của bạn</p>
+                    <h1 class="text-2xl font-montserrat font-bold text-slate-100">Giỏ hàng</h1>
+                </div>
                 <?php if ($orders && $orders->num_rows > 0): ?>
-                    <div class="space-y-3 mb-4">
+                    <div class="storefront-cart-items space-y-3 mb-5">
                         <?php while ($row = $orders->fetch_assoc()):
                             $tmp = $row['GiaTien'] * $row['SoLuong'];
                         ?>
-                            <div class="flex items-center gap-4 p-3 rounded-lg bg-slate-900/30 cart-line" data-product-id="<?= $row['MaSP'] ?>" data-price="<?= $row['GiaTien'] ?>">
-                                <button class="text-2xl text-slate-400 remove-cart-btn" data-product-id="<?= $row['MaSP'] ?>" title="Xóa">&times;</button>
-                                <img src="<?= htmlspecialchars($row['ImageSP']) ?>" alt="" class="w-16 h-16 object-cover rounded-md">
-                                <div class="flex-1">
-                                    <div class="product-name font-semibold text-slate-100"><?= htmlspecialchars($row['TenSP']) ?></div>
-                                    <div class="text-sm text-slate-400">Giá: <?= number_format($row['GiaTien'],0,',','.') ?> đ</div>
+                            <div class="storefront-cart-line flex items-center gap-4 p-3 sm:p-4 rounded-xl bg-slate-900/30 cart-line" data-product-id="<?= htmlspecialchars((string)$row['MaSP'], ENT_QUOTES, 'UTF-8') ?>" data-price="<?= (float)$row['GiaTien'] ?>">
+                                <button type="button" class="storefront-remove-cart text-xl text-slate-400 remove-cart-btn" data-product-id="<?= htmlspecialchars((string)$row['MaSP'], ENT_QUOTES, 'UTF-8') ?>" aria-label="Xóa <?= htmlspecialchars((string)$row['TenSP'], ENT_QUOTES, 'UTF-8') ?> khỏi giỏ hàng" title="Xóa sản phẩm">&times;</button>
+                                <img src="<?= htmlspecialchars((string)$row['ImageSP'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="storefront-cart-image w-16 h-16 object-contain rounded-md">
+                                <div class="storefront-cart-product min-w-0 flex-1">
+                                    <a href="product_detail.php?id=<?= rawurlencode((string)$row['MaSP']) ?>" class="product-name font-semibold text-slate-100 hover:text-indigo-200 transition"><?= htmlspecialchars((string)$row['TenSP'], ENT_QUOTES, 'UTF-8') ?></a>
+                                    <div class="text-sm text-slate-400 mt-1">Đơn giá: <?= number_format((float)$row['GiaTien'], 0, ',', '.') ?> đ</div>
                                 </div>
-                                <div class="flex items-center gap-3">
-                                    <input type="number" min="0" class="w-20 rounded-lg bg-slate-900/40 px-2 py-1 cart-qty-input" value="<?= $row['SoLuong'] ?>" data-product-id="<?= $row['MaSP'] ?>">
-                                    <div class="text-right font-semibold text-slate-100 item-total"><?= number_format($tmp,0,',','.') ?> đ</div>
+                                <div class="storefront-cart-line-totals flex items-center gap-3">
+                                    <label class="sr-only" for="cart-qty-<?= htmlspecialchars((string)$row['MaSP'], ENT_QUOTES, 'UTF-8') ?>">Số lượng <?= htmlspecialchars((string)$row['TenSP'], ENT_QUOTES, 'UTF-8') ?></label>
+                                    <input id="cart-qty-<?= htmlspecialchars((string)$row['MaSP'], ENT_QUOTES, 'UTF-8') ?>" type="number" min="0" class="w-20 rounded-lg bg-slate-900/40 px-2 py-2 cart-qty-input" value="<?= (int)$row['SoLuong'] ?>" data-product-id="<?= htmlspecialchars((string)$row['MaSP'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <div class="text-right font-semibold text-slate-100 item-total whitespace-nowrap"><?= number_format((float)$tmp, 0, ',', '.') ?> đ</div>
                                 </div>
                             </div>
                         <?php endwhile; ?>
                     </div>
 
-                    <div class="flex justify-between items-center mb-3 text-slate-300">
-                        <div>Tổng cộng</div>
-                        <div id="orderTotal" class="text-lg font-bold text-slate-100"><?= number_format($tongTien,0,',','.') ?> đ</div>
+                    <div class="storefront-cart-total flex justify-between items-center mb-3 text-slate-300">
+                        <div>Tạm tính</div>
+                        <div id="orderTotal" class="text-xl font-bold text-slate-100"><?= number_format($tongTien, 0, ',', '.') ?> đ</div>
                     </div>
-                    <p class="text-sm text-slate-400 mb-4">Trang này chỉ hiển thị danh sách sản phẩm trong giỏ. Thao tác thanh toán sẽ ở bước tiếp theo.</p>
+                    <p class="text-sm text-slate-400 mb-4">Phí vận chuyển và ưu đãi sẽ được áp dụng ở bước thanh toán.</p>
                 <?php else: ?>
-                    <div class="text-center py-8 text-slate-400">Giỏ hàng đang trống.</div>
+                    <div class="storefront-cart-empty text-center py-10 px-4 rounded-2xl bg-slate-950/25 border border-slate-600/20" role="status">
+                        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-indigo-400/10 text-indigo-200 text-2xl mb-4" aria-hidden="true"><i class="fa-solid fa-bag-shopping"></i></span>
+                        <h2 class="text-lg font-semibold text-slate-100 mb-2">Giỏ hàng đang trống</h2>
+                        <p class="text-sm text-slate-300">Thêm sản phẩm bạn yêu thích để tiếp tục mua sắm.</p>
+                    </div>
                 <?php endif; ?>
-                <div class="flex gap-3">
-                    <a href="index.php" class="px-3 py-2 rounded-lg bg-slate-700 text-slate-200">Tiếp tục mua sắm</a>
-                    <a href="payProduct.php?action=checkout" class="px-3 py-2 rounded-lg bg-indigo-600 text-white">Tiến hành thanh toán</a>
+                <div class="storefront-cart-actions flex flex-col sm:flex-row gap-3 mt-5">
+                    <a href="index.php" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-600/70 text-slate-200 hover:border-indigo-300/60 transition">Tiếp tục mua sắm</a>
+                    <?php if ($orders && $orders->num_rows > 0): ?>
+                        <a href="payProduct.php?action=checkout" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">Tiến hành thanh toán <i class="fa-solid fa-arrow-right ml-2 text-sm" aria-hidden="true"></i></a>
+                    <?php endif; ?>
                 </div>
             </section>
 
-            <?php if (isset($_GET['action']) && $_GET['action'] === 'checkout'): ?>
-            <section class="soft-shadow glass-effect rounded-2xl p-6">
-                <h2 class="text-xl font-semibold text-slate-100 mb-4">Thanh toán</h2>
+            <?php if (isset($_GET['action']) && $_GET['action'] === 'checkout' && $orders && $orders->num_rows > 0): ?>
+            <section class="storefront-checkout-panel soft-shadow glass-effect rounded-2xl p-4 sm:p-6">
+                <p class="text-xs uppercase tracking-[.18em] text-indigo-300 font-semibold mb-2">Bước tiếp theo</p>
+                <h2 class="text-2xl font-montserrat font-bold text-slate-100 mb-5">Thanh toán</h2>
 
                 <!-- Voucher Section -->
                 <div class="mb-4">
                     <h6 class="text-sm text-slate-300 mb-2">Mã giảm giá</h6>
-                    <div class="flex gap-3 mb-2">
-                        <input type="text" id="voucherInput" class="flex-1 rounded-lg bg-slate-900/40 px-3 py-2 text-slate-100" placeholder="Nhập mã voucher" maxlength="50">
-                        <button type="button" id="applyVoucherBtn" class="px-4 py-2 rounded-lg border border-indigo-500 text-indigo-300">Áp dụng</button>
-                        <button type="button" id="clearVoucherBtn" class="px-4 py-2 rounded-lg border border-slate-700 text-slate-300">Xóa</button>
+                    <div class="storefront-voucher-controls grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 mb-2">
+                        <label class="sr-only" for="voucherInput">Mã giảm giá</label>
+                        <input type="text" id="voucherInput" class="rounded-lg bg-slate-900/40 px-3 py-2 text-slate-100 border border-slate-600/60" placeholder="Nhập mã voucher" maxlength="50">
+                        <button type="button" id="applyVoucherBtn" class="px-4 py-2 rounded-lg border border-indigo-400/60 text-indigo-200 hover:bg-indigo-400/10 transition">Áp dụng</button>
+                        <button type="button" id="clearVoucherBtn" class="px-4 py-2 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700/40 transition">Xóa</button>
                     </div>
                     <div id="voucherMessage" class="text-sm"></div>
                 </div>
@@ -218,7 +229,7 @@ a.cancel-payment:hover {
                         <div class="flex justify-between"><span>Giảm giá:</span><span id="discountAmount">0 đ</span></div>
                         <div class="flex justify-between"><span>Phí ship:</span><span id="shippingFeeDisplay"><?php echo number_format($shippingFee,0,',','.'); ?> đ</span></div>
                     </div>
-                    <div class="border-t border-slate-700/40 pt-3 flex justify-between font-bold text-slate-100">
+                    <div class="storefront-final-total border-t border-slate-700/40 pt-3 flex justify-between font-bold text-slate-100">
                         <span>Tổng thanh toán:</span>
                         <span id="finalTotal"><?= number_format($tongTien + $shippingFee, 0, ',', '.') ?> đ</span>
                     </div>
@@ -232,7 +243,7 @@ a.cancel-payment:hover {
                     <!-- Payment method selection -->
                     <div class="mb-4">
                         <label class="text-sm text-slate-300">Phương thức thanh toán</label>
-                        <div class="mt-2 flex gap-4 items-center">
+                        <div class="mt-2 flex flex-wrap gap-x-5 gap-y-3 items-center">
                             <label class="inline-flex items-center gap-2"><input class="peer" type="radio" name="paymentMethod" id="pm_local" value="local" checked><span class="text-slate-200">Thanh toán tại chỗ / COD</span></label>
                             <label class="inline-flex items-center gap-2"><input class="peer" type="radio" name="paymentMethod" id="pm_vnpay" value="vnpay"><span class="text-slate-200">Thanh toán bằng VNPAY</span></label>
                         </div>
@@ -272,9 +283,9 @@ a.cancel-payment:hover {
                         </div>
                     </div>
 
-                    <div class="flex gap-3">
-                        <button type="submit" id="payNowBtn" class="px-4 py-2 rounded-lg bg-emerald-600 text-white flex-1">Thanh toán ngay</button>
-                        <a href="payProduct.php" class="px-4 py-2 rounded-lg border border-slate-700 text-slate-300">Quay lại giỏ hàng</a>
+                    <div class="storefront-checkout-actions flex flex-col sm:flex-row gap-3">
+                        <button type="submit" id="payNowBtn" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex-1 transition">Thanh toán ngay</button>
+                        <a href="payProduct.php" class="inline-flex justify-center px-4 py-3 rounded-xl border border-slate-600 text-slate-300 hover:text-white transition">Quay lại giỏ hàng</a>
                     </div>
                 </form>
 
@@ -383,6 +394,7 @@ a.cancel-payment:hover {
         const paymentForm = document.getElementById('paymentForm');
 
         function refreshVnpayVisibility() {
+            if (!vnpayOptions) return;
             if (pmVnpay && pmVnpay.checked) {
                 vnpayOptions.style.display = 'block';
             } else {
@@ -407,7 +419,8 @@ a.cancel-payment:hover {
         const codMsg = document.getElementById('codConfirmMessage');
 
         function refreshPaymentUI() {
-                if (pmVnpay && pmVnpay.checked) {
+            if (!vnpayOptions) return;
+            if (pmVnpay && pmVnpay.checked) {
                 vnpayOptions.style.display = 'block';
                 if (codBlock) codBlock.style.display = 'none';
                 if (codCheckbox) codCheckbox.required = false;
@@ -456,5 +469,4 @@ a.cancel-payment:hover {
     });
     </script>
 
-</body>
 <?php include('template/footer.php') ?>

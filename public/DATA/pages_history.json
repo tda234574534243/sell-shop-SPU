@@ -577,145 +577,8 @@
         ]
     },
     "homepage": {
-        "current": 43,
+        "current": 27,
         "items": [
-            {
-                "timestamp": "2026-03-31 03:19:50",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1774918805_157cf6ba.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-30 20:26:05"
-                }
-            },
-            {
-                "timestamp": "2026-03-31 04:24:22",
-                "action": "updateLayout",
-                "description": "Chuyển sang layout: two-column",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1774918805_157cf6ba.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 04:24:22",
-                    "layout": "two-column"
-                }
-            },
-            {
-                "timestamp": "2026-03-31 04:24:25",
-                "action": "updateLayout",
-                "description": "Chuyển sang layout: full-width",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1774918805_157cf6ba.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 04:24:25",
-                    "layout": "full-width"
-                }
-            },
             {
                 "timestamp": "2026-03-31 04:24:54",
                 "action": "updateLayout",
@@ -1744,9 +1607,9 @@
                 }
             },
             {
-                "timestamp": "2026-04-20 09:14:29",
+                "timestamp": "2026-12-07 19:15:17",
                 "action": "addBlock",
-                "description": "Thêm block vouchers",
+                "description": "Thêm block html",
                 "data": {
                     "title": "Trang chủ",
                     "slug": "homepage",
@@ -1784,23 +1647,77 @@
                             }
                         },
                         {
-                            "id": "block-69e5d254f3b3d",
-                            "type": "vouchers",
+                            "id": "block-6b16f7b5b698a",
+                            "type": "html",
                             "section": "center",
                             "order": 4,
                             "data": {
-                                "title": "Vouchers",
-                                "description": ""
+                                "content": "<p>HTML code<\/p>"
                             }
                         }
                     ],
                     "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
+                    "updatedAt": "2026-12-07 19:15:17",
                     "layout": "sidebar-right"
                 }
             },
             {
-                "timestamp": "2026-04-20 09:14:32",
+                "timestamp": "2026-12-07 19:15:39",
+                "action": "updateBlock",
+                "description": "Cập nhật block",
+                "data": {
+                    "title": "Trang chủ",
+                    "slug": "homepage",
+                    "blocks": [
+                        {
+                            "id": "block-69c9f2e628052",
+                            "type": "banner",
+                            "order": 2,
+                            "section": "center",
+                            "data": {
+                                "title": "Banner",
+                                "subtitle": "",
+                                "buttonText": "Mua ngay",
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1774918805_157cf6ba.jpg"
+                            }
+                        },
+                        {
+                            "id": "block-69c9fd8086390",
+                            "type": "text",
+                            "section": "right",
+                            "order": 1,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-69ca063bc7895",
+                            "type": "announcement",
+                            "section": "center",
+                            "order": 3,
+                            "data": {
+                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
+                                "type": "success",
+                                "enabled": true
+                            }
+                        },
+                        {
+                            "id": "block-6b16f7b5b698a",
+                            "type": "html",
+                            "section": "center",
+                            "order": 4,
+                            "data": {
+                                "content": "<a>HTML code<\/a>"
+                            }
+                        }
+                    ],
+                    "status": "published",
+                    "updatedAt": "2026-12-07 19:15:39",
+                    "layout": "sidebar-right"
+                }
+            },
+            {
+                "timestamp": "2026-12-07 19:55:52",
                 "action": "deleteBlock",
                 "description": "Xóa block",
                 "data": {
@@ -1829,24 +1746,57 @@
                             }
                         },
                         {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
+                            "id": "block-6b16f7b5b698a",
+                            "type": "html",
                             "section": "center",
-                            "order": 3,
+                            "order": 4,
                             "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
+                                "content": "<a>HTML code<\/a>"
                             }
                         }
                     ],
                     "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
+                    "updatedAt": "2026-12-07 19:55:52",
                     "layout": "sidebar-right"
                 }
             },
             {
-                "timestamp": "2026-05-04 06:33:14",
+                "timestamp": "2026-12-07 19:55:55",
+                "action": "deleteBlock",
+                "description": "Xóa block",
+                "data": {
+                    "title": "Trang chủ",
+                    "slug": "homepage",
+                    "blocks": [
+                        {
+                            "id": "block-69c9f2e628052",
+                            "type": "banner",
+                            "order": 2,
+                            "section": "center",
+                            "data": {
+                                "title": "Banner",
+                                "subtitle": "",
+                                "buttonText": "Mua ngay",
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1774918805_157cf6ba.jpg"
+                            }
+                        },
+                        {
+                            "id": "block-69c9fd8086390",
+                            "type": "text",
+                            "section": "right",
+                            "order": 1,
+                            "data": {
+                                "content": ""
+                            }
+                        }
+                    ],
+                    "status": "published",
+                    "updatedAt": "2026-12-07 19:55:55",
+                    "layout": "sidebar-right"
+                }
+            },
+            {
+                "timestamp": "2026-12-07 19:56:09",
                 "action": "updateBlock",
                 "description": "Cập nhật block",
                 "data": {
@@ -1862,7 +1812,7 @@
                                 "title": "Banner",
                                 "subtitle": "",
                                 "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1796669767_53ede493.png"
                             }
                         },
                         {
@@ -1873,26 +1823,15 @@
                             "data": {
                                 "content": ""
                             }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
                         }
                     ],
                     "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
+                    "updatedAt": "2026-12-07 19:56:09",
                     "layout": "sidebar-right"
                 }
             },
             {
-                "timestamp": "2026-05-04 09:24:09",
+                "timestamp": "2026-12-07 19:56:24",
                 "action": "addBlock",
                 "description": "Thêm block testimonials",
                 "data": {
@@ -1908,7 +1847,7 @@
                                 "title": "Banner",
                                 "subtitle": "",
                                 "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1796669767_53ede493.png"
                             }
                         },
                         {
@@ -1921,21 +1860,10 @@
                             }
                         },
                         {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        },
-                        {
-                            "id": "block-69f8499983fc4",
+                            "id": "block-6b170158b28e2",
                             "type": "testimonials",
                             "section": "center",
-                            "order": 4,
+                            "order": 3,
                             "data": {
                                 "title": "Nhận xét từ khách hàng",
                                 "content": "Nhận xét 1\nNhận xét 2\nNhận xét 3"
@@ -1943,68 +1871,12 @@
                         }
                     ],
                     "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
+                    "updatedAt": "2026-12-07 19:56:24",
                     "layout": "sidebar-right"
                 }
             },
             {
-                "timestamp": "2026-05-04 09:24:25",
-                "action": "updateBlock",
-                "description": "Cập nhật block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        },
-                        {
-                            "id": "block-69f8499983fc4",
-                            "type": "testimonials",
-                            "section": "center",
-                            "order": 4,
-                            "data": {
-                                "title": "Nhận xét từ khách hàng",
-                                "content": "\nNhận xét 2\nNhận xét 3"
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-04 09:24:38",
+                "timestamp": "2026-12-07 19:56:28",
                 "action": "deleteBlock",
                 "description": "Xóa block",
                 "data": {
@@ -2020,570 +1892,7 @@
                                 "title": "Banner",
                                 "subtitle": "",
                                 "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-04 09:24:45",
-                "action": "addBlock",
-                "description": "Thêm block announcement",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        },
-                        {
-                            "id": "block-69f849bd04f96",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 4,
-                            "data": {
-                                "message": "",
-                                "type": "info",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-04 09:24:52",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-04 09:24:55",
-                "action": "addBlock",
-                "description": "Thêm block contact",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        },
-                        {
-                            "id": "block-69f849c7aeeae",
-                            "type": "contact",
-                            "section": "center",
-                            "order": 4,
-                            "data": {
-                                "title": "Liên hệ với chúng tôi",
-                                "description": "Chúng tôi rất sẵn lòng nghe từ bạn",
-                                "email": "",
-                                "phone": "",
-                                "address": ""
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-04 09:24:58",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-04 09:25:02",
-                "action": "addBlock",
-                "description": "Thêm block gallery",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        },
-                        {
-                            "id": "block-69f849cdf32c4",
-                            "type": "gallery",
-                            "section": "center",
-                            "order": 4,
-                            "data": {
-                                "columns": 3,
-                                "images": []
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-04 09:25:05",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-07 12:48:46",
-                "action": "addBlock",
-                "description": "Thêm block hero",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        },
-                        {
-                            "id": "block-69fc27be2a138",
-                            "type": "hero",
-                            "section": "center",
-                            "order": 4,
-                            "data": {
-                                "title": "Chào mừng",
-                                "subtitle": "Mô tả ngắn gọn",
-                                "buttonText": "Bắt đầu",
-                                "buttonLink": "#",
-                                "backgroundImage": ""
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-07 12:49:17",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-09 16:55:00",
-                "action": "addBlock",
-                "description": "Thêm block vouchers",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        },
-                        {
-                            "id": "block-69ff0474917de",
-                            "type": "vouchers",
-                            "section": "right",
-                            "order": 2,
-                            "data": {
-                                "title": "Vouchers",
-                                "description": ""
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-09 16:55:03",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-69ca063bc7895",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "trang web hiện tại đang trong beta vui lòng thử nghiệm trong lúc vui vẻ",
-                                "type": "success",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-10 15:09:13",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1796669767_53ede493.png"
                             }
                         },
                         {
@@ -2597,134 +1906,7 @@
                         }
                     ],
                     "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-10 15:14:17",
-                "action": "addBlock",
-                "description": "Thêm block announcement",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-6a003e5986e47",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "",
-                                "type": "info",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-10 15:14:27",
-                "action": "updateBlock",
-                "description": "Cập nhật block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        },
-                        {
-                            "id": "block-6a003e5986e47",
-                            "type": "announcement",
-                            "section": "center",
-                            "order": 3,
-                            "data": {
-                                "message": "skibidi",
-                                "type": "warning",
-                                "enabled": true
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
-                    "layout": "sidebar-right"
-                }
-            },
-            {
-                "timestamp": "2026-05-12 00:24:18",
-                "action": "deleteBlock",
-                "description": "Xóa block",
-                "data": {
-                    "title": "Trang chủ",
-                    "slug": "homepage",
-                    "blocks": [
-                        {
-                            "id": "block-69c9f2e628052",
-                            "type": "banner",
-                            "order": 2,
-                            "section": "center",
-                            "data": {
-                                "title": "Banner",
-                                "subtitle": "",
-                                "buttonText": "Mua ngay",
-                                "backgroundImage": "https:\/\/cellphones.com.vn\/sforum\/wp-content\/uploads\/2022\/09\/f1662574287.jpg"
-                            }
-                        },
-                        {
-                            "id": "block-69c9fd8086390",
-                            "type": "text",
-                            "section": "right",
-                            "order": 1,
-                            "data": {
-                                "content": ""
-                            }
-                        }
-                    ],
-                    "status": "published",
-                    "updatedAt": "2026-03-31 18:08:37",
+                    "updatedAt": "2026-12-07 19:56:28",
                     "layout": "sidebar-right"
                 }
             }

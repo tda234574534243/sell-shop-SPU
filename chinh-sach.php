@@ -41,10 +41,10 @@
     }
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="storefront-builder-layout max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-12 gap-6">
         <!-- Left Sidebar -->
-        <aside class="col-span-12 lg:col-span-2">
+        <aside class="col-span-12 lg:col-span-2 order-2 lg:order-1">
             <div class="space-y-4">
                 <?php if (!empty($leftBlocks)): foreach ($leftBlocks as $block): ?>
                     <div class="soft-shadow glass-effect rounded-2xl p-4"><?= renderBlock($block) ?></div>
@@ -83,31 +83,29 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="col-span-12 lg:col-span-7">
+        <main class="storefront-builder-main col-span-12 lg:col-span-7 order-1 lg:order-2">
             <div class="space-y-6">
                 <?php if (!empty($centerBlocks)): ?>
                     <?php foreach ($centerBlocks as $block): ?>
-                        <div class="soft-shadow glass-effect rounded-2xl p-6 overflow-hidden border border-indigo-500/10"><?= renderBlock($block) ?></div>
+                        <div class="storefront-builder-card soft-shadow glass-effect rounded-2xl p-6 overflow-hidden border border-indigo-500/10"><?= renderBlock($block) ?></div>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <!-- Default Content -->
-                    <div class="soft-shadow glass-effect rounded-2xl p-6 border border-indigo-500/20">
-                        <div class="flex items-center gap-3 mb-4">
-                            <i class="fas fa-file-contract text-3xl text-indigo-400"></i>
-                            <h2 class="font-montserrat text-2xl font-bold text-slate-100">Chính Sách</h2>
+                    <div class="storefront-page-placeholder soft-shadow glass-effect rounded-2xl p-6 sm:p-8 border border-indigo-500/20">
+                        <div class="storefront-placeholder-icon"><i class="fas fa-file-contract" aria-hidden="true"></i></div>
+                        <div>
+                            <p class="text-xs uppercase tracking-[.18em] text-indigo-300 font-semibold mb-2">Thông tin mua sắm</p>
+                            <h1 class="font-montserrat text-2xl sm:text-3xl font-bold text-slate-100 mb-3">Chính sách cửa hàng</h1>
+                            <p class="text-slate-300 mb-5">Nội dung chính sách đang được cập nhật. Vui lòng liên hệ với chúng tôi nếu bạn cần làm rõ thông tin trước khi đặt hàng.</p>
+                            <a href="contact.php" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-500 transition">Liên hệ hỗ trợ <i class="fas fa-arrow-right text-sm" aria-hidden="true"></i></a>
                         </div>
-                        <p class="text-slate-300 mb-4">Sử dụng Page Builder trong Admin để thêm nội dung cho trang này.</p>
-                        <p class="text-slate-400 text-sm">
-                            <i class="fas fa-arrow-right text-indigo-400 mr-2"></i>
-                            Vào <strong>Admin > Quản lý trang > Chính sách</strong> để bắt đầu chỉnh sửa.
-                        </p>
                     </div>
                 <?php endif; ?>
             </div>
         </main>
 
         <!-- Right Sidebar -->
-        <aside class="col-span-12 lg:col-span-3">
+        <aside class="col-span-12 lg:col-span-3 order-3">
             <div class="space-y-4">
                 <!-- Cart Widget -->
                 <div class="soft-shadow glass-effect rounded-2xl p-4 border border-indigo-500/20">
@@ -119,7 +117,7 @@
                             <p class="text-sm text-slate-300 mb-2">
                                 Bạn đang có <strong class="text-rose-400"><?= $totalCartQty ?></strong> sản phẩm.
                             </p>
-                            <a href="cart.php" class="block px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white text-center font-semibold text-sm transition">
+                            <a href="payProduct.php" class="block px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white text-center font-semibold text-sm transition">
                                 Thanh Toán
                             </a>
                         <?php else: ?>

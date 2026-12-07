@@ -49,7 +49,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-12 gap-6">
         <!-- Left Sidebar -->
-        <aside class="col-span-12 lg:col-span-2">
+        <aside class="col-span-12 lg:col-span-2 order-2 lg:order-1">
             <div class="space-y-4">
                 <?php if (!empty($leftBlocks)): foreach ($leftBlocks as $block): ?>
                     <div class="soft-shadow glass-effect rounded-2xl p-4"><?= renderBlock($block) ?></div>
@@ -88,7 +88,7 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="col-span-12 lg:col-span-7">
+        <main class="col-span-12 lg:col-span-7 order-1 lg:order-2">
             <div class="space-y-6">
                 <!-- Page Builder Blocks or Default Slider -->
                 <?php if (!empty($centerBlocks)): ?>
@@ -107,7 +107,8 @@
                 <!-- Search Section -->
                 <div class="soft-shadow glass-effect rounded-2xl p-6 border border-indigo-500/20">
                     <form method="GET" action="searchProduct.php" class="flex gap-2">
-                        <input type="search" name="query" placeholder="Tìm kiếm sản phẩm..." class="flex-1 glass-effect rounded-xl px-4 py-3 text-sm placeholder-slate-400 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" required>
+                        <label for="homepage-search" class="sr-only">Tìm kiếm sản phẩm</label>
+                        <input id="homepage-search" type="search" name="query" placeholder="Tìm kiếm sản phẩm..." class="flex-1 glass-effect rounded-xl px-4 py-3 text-sm placeholder-slate-400 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" required>
                         <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-semibold text-sm transition hover:shadow-lg">Tìm</button>
                     </form>
                 </div>
@@ -151,7 +152,7 @@
         </main>
 
         <!-- Right Sidebar -->
-        <aside class="col-span-12 lg:col-span-3">
+        <aside class="col-span-12 lg:col-span-3 order-3">
             <div class="space-y-4">
 
                 <!-- Random Products -->

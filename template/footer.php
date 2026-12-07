@@ -24,16 +24,16 @@
       <div class="space-y-4">
         <h4 class="font-montserrat font-bold text-slate-100">Theo Dõi</h4>
         <div class="flex gap-4">
-          <a href="#" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-indigo-400 hover:border-indigo-400/50 transition">
+          <a href="#" aria-label="Facebook" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-indigo-400 hover:border-indigo-400/50 transition">
             <i class="fab fa-facebook fa-lg"></i>
           </a>
-          <a href="#" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-indigo-400 hover:border-indigo-400/50 transition">
+          <a href="#" aria-label="YouTube" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-indigo-400 hover:border-indigo-400/50 transition">
             <i class="fab fa-youtube fa-lg"></i>
           </a>
-          <a href="#" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-rose-400 hover:border-rose-400/50 transition">
+          <a href="#" aria-label="Instagram" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-rose-400 hover:border-rose-400/50 transition">
             <i class="fab fa-instagram fa-lg"></i>
           </a>
-          <a href="#" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-rose-400 hover:border-rose-400/50 transition">
+          <a href="#" aria-label="TikTok" class="w-10 h-10 glass-effect rounded-full flex items-center justify-center text-slate-300 hover:text-rose-400 hover:border-rose-400/50 transition">
             <i class="fab fa-tiktok fa-lg"></i>
           </a>
         </div>

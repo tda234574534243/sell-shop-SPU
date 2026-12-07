@@ -41,10 +41,10 @@
     }
 ?>
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="storefront-builder-layout max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-12 gap-6">
         <!-- Left Sidebar -->
-        <aside class="col-span-12 lg:col-span-2">
+        <aside class="col-span-12 lg:col-span-2 order-2 lg:order-1">
             <div class="space-y-4">
                 <?php if (!empty($leftBlocks)): foreach ($leftBlocks as $block): ?>
                     <div class="soft-shadow glass-effect rounded-2xl p-4"><?= renderBlock($block) ?></div>
@@ -83,15 +83,15 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="col-span-12 lg:col-span-7">
+        <main class="storefront-builder-main col-span-12 lg:col-span-7 order-1 lg:order-2">
             <div class="space-y-6">
                 <?php if (!empty($centerBlocks)): ?>
                     <?php foreach ($centerBlocks as $block): ?>
-                        <div class="soft-shadow glass-effect rounded-2xl p-6 overflow-hidden border border-indigo-500/10"><?= renderBlock($block) ?></div>
+                        <div class="storefront-builder-card soft-shadow glass-effect rounded-2xl p-6 overflow-hidden border border-indigo-500/10"><?= renderBlock($block) ?></div>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <!-- Default Banner -->
-                    <div class="soft-shadow glass-effect rounded-2xl overflow-hidden border border-indigo-500/10 h-80 flex items-center justify-center">
+                    <div class="storefront-builder-card soft-shadow glass-effect rounded-2xl overflow-hidden border border-indigo-500/10 h-80 flex items-center justify-center">
                         <div class="text-center">
                             <i class="fas fa-envelope text-5xl text-slate-400 mb-4 block"></i>
                             <p class="text-slate-400 text-sm">Liên hệ với chúng tôi</p>
@@ -99,33 +99,33 @@
                     </div>
 
                     <!-- Contact Form -->
-                    <div class="soft-shadow glass-effect rounded-2xl p-6 border border-indigo-500/20">
+                    <div class="storefront-builder-card soft-shadow glass-effect rounded-2xl p-5 sm:p-6 border border-indigo-500/20">
                         <h2 class="font-montserrat text-2xl font-bold text-slate-100 mb-6 flex items-center gap-2">
                             <i class="fas fa-phone text-indigo-400"></i> Liên Hệ Với Chúng Tôi
                         </h2>
                         <form class="space-y-4" action="process_contact.php" method="POST">
                             <!-- Name -->
                             <div>
-                                <label class="block text-slate-300 text-sm font-semibold mb-2">Họ và Tên</label>
-                                <input type="text" name="name" placeholder="Nhập họ tên của bạn" required class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+                                <label for="contact-name" class="block text-slate-300 text-sm font-semibold mb-2">Họ và Tên</label>
+                                <input id="contact-name" type="text" name="name" placeholder="Nhập họ tên của bạn" required class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
                             </div>
 
                             <!-- Email -->
                             <div>
-                                <label class="block text-slate-300 text-sm font-semibold mb-2">Email</label>
-                                <input type="email" name="email" placeholder="your@email.com" required class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+                                <label for="contact-email" class="block text-slate-300 text-sm font-semibold mb-2">Email</label>
+                                <input id="contact-email" type="email" name="email" placeholder="your@email.com" required class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
                             </div>
 
                             <!-- Subject -->
                             <div>
-                                <label class="block text-slate-300 text-sm font-semibold mb-2">Chủ Đề</label>
-                                <input type="text" name="subject" placeholder="Chủ đề tin nhắn" class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
+                                <label for="contact-subject" class="block text-slate-300 text-sm font-semibold mb-2">Chủ Đề</label>
+                                <input id="contact-subject" type="text" name="subject" placeholder="Chủ đề tin nhắn" class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
                             </div>
 
                             <!-- Message -->
                             <div>
-                                <label class="block text-slate-300 text-sm font-semibold mb-2">Nội Dung</label>
-                                <textarea name="message" rows="6" placeholder="Nội dung tin nhắn..." required class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition resize-none"></textarea>
+                                <label for="contact-message" class="block text-slate-300 text-sm font-semibold mb-2">Nội Dung</label>
+                                <textarea id="contact-message" name="message" rows="6" placeholder="Nội dung tin nhắn..." required class="w-full glass-effect rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition resize-none"></textarea>
                             </div>
 
                             <!-- Send Button -->
@@ -160,7 +160,7 @@
         </main>
 
         <!-- Right Sidebar -->
-        <aside class="col-span-12 lg:col-span-3">
+        <aside class="col-span-12 lg:col-span-3 order-3">
             <div class="space-y-4">
                 <!-- Cart Widget -->
                 <div class="soft-shadow glass-effect rounded-2xl p-4 border border-indigo-500/20">
@@ -172,7 +172,7 @@
                             <p class="text-sm text-slate-300 mb-2">
                                 Bạn đang có <strong class="text-rose-400"><?= $totalCartQty ?></strong> sản phẩm.
                             </p>
-                            <a href="cart.php" class="block px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white text-center font-semibold text-sm transition">
+                            <a href="payProduct.php" class="block px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white text-center font-semibold text-sm transition">
                                 Thanh Toán
                             </a>
                         <?php else: ?>

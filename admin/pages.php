@@ -258,23 +258,39 @@
 <?php include('../template/script_footer.php'); ?>
 
 <script>
-function changeStatus(slug, status) {
-    if (!status) return;
-    
-    fetch('/sell-shop-SPU/controller/c_pagebuilder.php', {
+const pageBuilderApiUrl = new URL('../controller/c_pagebuilder.php', window.location.href).href;
+
+async function requestPageBuilder(action, values = {}) {
+    const body = new URLSearchParams({action});
+    Object.entries(values).forEach(([key, value]) => body.set(key, String(value)));
+    const response = await fetch(pageBuilderApiUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `action=updatePageStatus&pageSlug=${slug}&status=${status}`
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            toast({title: 'Thành công', message: 'Cập nhật trạng thái thành công', type: 'success'});
-            setTimeout(() => location.reload(), 1000);
-        } else {
-            toast({title: 'Lỗi', message: 'Không thể cập nhật trạng thái', type: 'error'});
-        }
+        headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+        body: body.toString()
     });
+
+    let data;
+    try {
+        data = await response.json();
+    } catch (error) {
+        throw new Error('Máy chủ trả về dữ liệu không hợp lệ');
+    }
+
+    if (!response.ok || !data.success) {
+        throw new Error(data.message || `Yêu cầu thất bại (${response.status})`);
+    }
+    return data;
+}
+
+async function changeStatus(slug, status) {
+    if (!status) return;
+    try {
+        const data = await requestPageBuilder('updatePageStatus', {pageSlug: slug, status});
+        toast({title: 'Thành công', message: data.message, type: 'success'});
+        setTimeout(() => location.reload(), 1000);
+    } catch (error) {
+        toast({title: 'Lỗi', message: error.message, type: 'error'});
+    }
 }
 
 function deletePage(slug) {
@@ -285,30 +301,12 @@ function deletePage(slug) {
     
     if (!confirm('Bạn chắc chắn muốn xóa trang này? Hành động không thể hoàn tác.')) return;
     
-    fetch('/sell-shop-SPU/controller/c_pagebuilder.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `action=deletePage&pageSlug=${encodeURIComponent(slug)}`
-    })
-    .then(r => {
-        if (!r.ok) {
-            throw new Error(`HTTP error! status: ${r.status}`);
-        }
-        return r.json();
-    })
-    .then(data => {
-        console.log('Delete response:', data);
-        if (data.success) {
-            toast({title: 'Thành công', message: 'Xóa trang thành công', type: 'success'});
+    requestPageBuilder('deletePage', {pageSlug: slug})
+        .then(data => {
+            toast({title: 'Thành công', message: data.message, type: 'success'});
             setTimeout(() => location.reload(), 1000);
-        } else {
-            toast({title: 'Lỗi', message: data.message || 'Không thể xóa trang', type: 'error'});
-        }
-    })
-    .catch(err => {
-        console.error('Delete error:', err);
-        toast({title: 'Lỗi', message: 'Lỗi kết nối: ' + err.message, type: 'error'});
-    });
+        })
+        .catch(error => toast({title: 'Lỗi', message: error.message, type: 'error'}));
 }
 
 function createPage() {
@@ -331,25 +329,14 @@ function createPage() {
         return;
     }
     
-    fetch('/sell-shop-SPU/controller/c_pagebuilder.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `action=createPage&title=${encodeURIComponent(title)}&slug=${encodeURIComponent(slug)}`
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            toast({title: 'Thành công', message: 'Tạo trang mới thành công', type: 'success'});
+    requestPageBuilder('createPage', {title, slug})
+        .then(data => {
+            toast({title: 'Thành công', message: data.message, type: 'success'});
             setTimeout(() => {
-                window.location.href = `page-builder.php?page=${slug}`;
+                window.location.href = `page-builder.php?${new URLSearchParams({page: slug})}`;
             }, 1000);
-        } else {
-            toast({title: 'Lỗi', message: 'Trang này đã tồn tại hoặc có lỗi xảy ra', type: 'error'});
-        }
-    })
-    .catch(err => {
-        toast({title: 'Lỗi', message: 'Không thể tạo trang: ' + err.message, type: 'error'});
-    });
+        })
+        .catch(error => toast({title: 'Lỗi', message: error.message, type: 'error'}));
 }
 
 function generateSlug() {
@@ -358,6 +345,7 @@ function generateSlug() {
     
     const slug = title
         .toLowerCase()
+        .replace(/[đ]/g, 'd')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '') // Remove accents
         .replace(/[^\w\s-]/g, '')
@@ -384,23 +372,12 @@ function savePageInfo() {
         return;
     }
     
-    fetch('/sell-shop-SPU/controller/c_pagebuilder.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `action=updatePageTitle&pageSlug=${encodeURIComponent(slug)}&title=${encodeURIComponent(title)}`
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            toast({title: 'Thành công', message: 'Cập nhật thông tin trang thành công', type: 'success'});
+    requestPageBuilder('updatePageTitle', {pageSlug: slug, title})
+        .then(data => {
+            toast({title: 'Thành công', message: data.message, type: 'success'});
             setTimeout(() => location.reload(), 1000);
-        } else {
-            toast({title: 'Lỗi', message: 'Không thể cập nhật thông tin trang', type: 'error'});
-        }
-    })
-    .catch(err => {
-        toast({title: 'Lỗi', message: 'Lỗi: ' + err.message, type: 'error'});
-    });
+        })
+        .catch(error => toast({title: 'Lỗi', message: error.message, type: 'error'}));
 }
 </script>
 

@@ -47,25 +47,25 @@
 ?>
 
 <!-- Modern Luxury Navigation -->
-<nav class="<?= ($currentPage === 'introduce.php' || $currentPage === 'track-order.php') ? 'border-b border-indigo-500/10' : 'glass-effect sticky top-0 z-50 border-b border-indigo-500/10' ?>">
+<nav class="storefront-nav" aria-label="Điều hướng chính">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20">
+        <div class="storefront-nav-inner flex justify-between items-center h-20">
             <!-- Logo & Brand -->
-            <div class="flex items-center gap-3">
-                <img src="/sell-shop-SPU/media/image/other/logo.png" alt="logo" class="h-10 w-auto" onerror="this.style.display='none'">
+            <div class="storefront-brand flex items-center gap-3">
+                <img src="/sell-shop-SPU/media/image/other/logo.png" alt="Sup3rDup3r" class="h-10 w-auto" onerror="this.style.display='none'">
                 <a href="index.php" class="font-montserrat text-2xl font-bold bg-gradient-to-r from-indigo-400 to-rose-400 bg-clip-text text-transparent hover:opacity-80 transition">Sup3rDup3r</a>
             </div>
 
             <!-- Center Menu -->
-            <div class="hidden md:flex gap-8">
-                <a href="index.php" class="<?= ($currentPage === 'index.php') ? 'text-indigo-400' : 'text-slate-300' ?> hover:text-indigo-400 font-medium transition text-sm">Trang Chủ</a>
-                <a href="introduce.php" class="<?= ($currentPage === 'introduce.php') ? 'text-indigo-400' : 'text-slate-300' ?> hover:text-indigo-400 font-medium transition text-sm">Giới Thiệu</a>
-                <a href="contact.php" class="<?= ($currentPage === 'contact.php') ? 'text-indigo-400' : 'text-slate-300' ?> hover:text-indigo-400 font-medium transition text-sm">Liên Hệ</a>
-                <a href="track-order.php" class="<?= ($currentPage === 'track-order.php') ? 'text-indigo-400' : 'text-slate-300' ?> hover:text-indigo-400 font-medium transition text-sm">Theo Dõi</a>
+            <div class="storefront-nav-links hidden md:flex">
+                <a href="index.php" <?= $currentPage === 'index.php' ? 'aria-current="page"' : '' ?> class="storefront-nav-link text-sm transition">Trang Chủ</a>
+                <a href="introduce.php" <?= $currentPage === 'introduce.php' ? 'aria-current="page"' : '' ?> class="storefront-nav-link text-sm transition">Giới Thiệu</a>
+                <a href="contact.php" <?= $currentPage === 'contact.php' ? 'aria-current="page"' : '' ?> class="storefront-nav-link text-sm transition">Liên Hệ</a>
+                <a href="track-order.php" <?= $currentPage === 'track-order.php' ? 'aria-current="page"' : '' ?> class="storefront-nav-link text-sm transition">Theo Dõi</a>
                 <?php if ($isLoggedIn && $isAdmin): ?>
                     <div class="relative group">
-                        <button class="text-slate-300 hover:text-indigo-400 font-medium transition text-sm flex gap-1">Quản Lý <i class="fas fa-chevron-down text-xs mt-1"></i></button>
-                        <div class="absolute hidden group-hover:block glass-effect rounded-xl p-2 min-w-48 shadow-xl">
+                        <button type="button" class="storefront-nav-link text-sm transition flex gap-1" data-site-menu-toggle aria-haspopup="true" aria-expanded="false" aria-controls="adminDropdown">Quản Lý <i class="fas fa-chevron-down text-xs mt-1"></i></button>
+                        <div id="adminDropdown" class="storefront-dropdown absolute hidden group-hover:block rounded-xl p-2 min-w-48">
                             <a href="admin/page-builder.php" class="block px-4 py-2 hover:text-indigo-400 text-slate-300 transition text-sm"><i class="fas fa-wand-magic-sparkles"></i> Builder</a>
                             <a href="admin/analystic_product.php" class="block px-4 py-2 hover:text-indigo-400 text-slate-300 transition text-sm">Sản Phẩm</a>
                             <a href="admin/analystic_customer.php" class="block px-4 py-2 hover:text-indigo-400 text-slate-300 transition text-sm">Khách Hàng</a>
@@ -76,30 +76,31 @@
             </div>
 
             <!-- Search & Right Icons -->
-            <div class="flex items-center gap-6">
+            <div class="storefront-nav-actions flex items-center gap-6">
                 <!-- Mobile menu button -->
-                <button id="mobileMenuBtn" class="md:hidden text-slate-300 hover:text-indigo-400 transition text-xl p-2 rounded-lg" aria-label="Mở menu">
+                <button id="mobileMenuBtn" class="storefront-menu-toggle md:hidden" type="button" aria-label="Mở menu" aria-controls="mobileMenu" aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
-                <form method="GET" action="searchProduct.php" class="hidden lg:flex">
-                    <input type="search" name="query" placeholder="Tìm kiếm..." class="glass-effect rounded-full px-4 py-2 text-sm placeholder-slate-400 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" required>
+                <form method="GET" action="searchProduct.php" class="storefront-search hidden lg:flex">
+                    <label class="sr-only" for="header-search">Tìm kiếm sản phẩm</label>
+                    <input id="header-search" type="search" name="query" placeholder="Tìm sản phẩm..." class="w-full glass-effect rounded-full px-4 py-2 text-sm placeholder-slate-400 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" required>
                 </form>
 
                 <!-- Icons Group -->
                 <div class="flex items-center gap-4">
                     <!-- Wishlist -->
-                    <a href="wishlist.php" class="relative text-slate-300 hover:text-rose-400 transition text-xl" title="Yêu Thích">
+                    <a href="wishlist.php" class="storefront-desktop-action storefront-icon-link relative text-xl" title="Yêu Thích" aria-label="Danh sách yêu thích">
                         <i class="fas fa-heart"></i>
                         <?php if ($isLoggedIn) { include_once(__DIR__ . '/../model/m_wishlist.php'); $mw = new M_wishlist(); $ws = $mw->countByUser($maKH); if ($ws>0) echo '<span class="absolute -top-2 -right-2 bg-rose-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">'.($ws>99?'99+':$ws).'</span>'; } ?>
                     </a>
 
                     <!-- Notifications -->
-                    <div class="relative group">
-                        <button class="relative text-slate-300 hover:text-indigo-400 transition text-xl" title="Thông Báo">
+                    <div class="storefront-nav-notifications relative group">
+                        <button type="button" class="storefront-icon-button relative text-xl" title="Thông Báo" aria-label="Thông báo" aria-haspopup="true" aria-expanded="false" aria-controls="notificationDropdown" data-site-menu-toggle>
                             <i class="fas fa-bell"></i>
                             <?php if ($notifCount>0) echo '<span class="absolute -top-2 -right-2 bg-indigo-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">'.($notifCount>99?'99+':$notifCount).'</span>'; ?>
                         </button>
-                        <div class="absolute hidden group-hover:block glass-effect rounded-xl p-3 w-80 right-0 shadow-xl top-full mt-0 transform translate-y-1">
+                        <div id="notificationDropdown" class="storefront-dropdown absolute hidden group-hover:block rounded-xl p-3 w-80 right-0 top-full mt-0 transform translate-y-1">
                             <p class="font-montserrat font-semibold text-slate-100 mb-2 text-sm">Thông Báo Mới</p>
                             <div class="max-h-64 overflow-y-auto">
                                 <?php if ($notifList && $notifList->num_rows>0): while($n = $notifList->fetch_assoc()): ?>
@@ -116,7 +117,7 @@
                     </div>
 
                     <!-- Cart -->
-                    <a href="payProduct.php" class="relative text-slate-300 hover:text-indigo-400 transition text-xl" title="Giỏ Hàng">
+                    <a href="payProduct.php" class="storefront-icon-link relative text-xl" title="Giỏ Hàng" aria-label="Giỏ hàng">
                         <i class="fas fa-shopping-bag"></i>
                         <?php if ($totalCartQty > 0): ?><span class="absolute -top-2 -right-2 bg-rose-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center"><?php echo $totalCartQty>99? '99+': $totalCartQty; ?></span><?php endif; ?>
                     </a>
@@ -125,8 +126,10 @@
                     <?php if ($isLoggedIn): ?>
                         <div class="relative group">
                             <?php $hdrAvatar = ($currentAccount && !empty($currentAccount['Avatar'])) ? $currentAccount['Avatar'] : 'media/image/avatars/default.png'; ?>
-                            <img src="<?= htmlspecialchars($hdrAvatar) ?>" alt="avatar" class="w-9 h-9 rounded-full border-2 border-indigo-400 cursor-pointer hover:border-rose-400 transition">
-                            <div class="absolute hidden group-hover:block glass-effect rounded-xl p-2 min-w-40 right-0 shadow-xl top-full mt-0 transform translate-y-1">
+                            <button type="button" class="storefront-profile-toggle" aria-label="Mở menu tài khoản" aria-haspopup="true" aria-expanded="false" aria-controls="accountDropdown" data-site-menu-toggle>
+                                <img src="<?= htmlspecialchars($hdrAvatar) ?>" alt="" class="w-9 h-9 rounded-full border-2 border-indigo-400">
+                            </button>
+                            <div id="accountDropdown" class="storefront-dropdown absolute hidden group-hover:block rounded-xl p-2 min-w-40 right-0 top-full mt-0 transform translate-y-1">
                                 <a href="user.php" class="block px-4 py-2 hover:text-indigo-400 text-slate-300 transition text-sm rounded-lg hover:bg-indigo-500/20">Tài Khoản</a>
                                 <a href="wishlist.php" class="block px-4 py-2 hover:text-indigo-400 text-slate-300 transition text-sm rounded-lg hover:bg-indigo-500/20">Yêu Thích</a>
                                 <div class="border-t border-slate-700/30 my-1"></div>
@@ -134,8 +137,8 @@
                             </div>
                         </div>
                     <?php else: ?>
-                        <a href="signin.php" class="px-4 py-2 rounded-lg text-slate-300 hover:text-indigo-400 transition text-sm font-semibold">Đăng Nhập</a>
-                        <a href="signup.php" class="px-4 py-2 rounded-lg glass-effect border border-indigo-500 text-indigo-300 hover:text-indigo-200 hover:bg-indigo-500/20 transition text-sm font-semibold">Đăng Ký</a>
+                        <a href="signIn.php" class="storefront-desktop-action px-4 py-2 rounded-lg text-slate-300 hover:text-indigo-400 transition text-sm font-semibold">Đăng Nhập</a>
+                        <a href="signUp.php" class="storefront-desktop-action px-4 py-2 rounded-lg glass-effect border border-indigo-500 text-indigo-300 hover:text-indigo-200 hover:bg-indigo-500/20 transition text-sm font-semibold">Đăng Ký</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -144,30 +147,31 @@
 </nav>
 
 <!-- Compact Mobile Search -->
-<div class="md:hidden glass-effect border-b border-indigo-500/10 px-4 py-3">
+<div class="storefront-mobile-search md:hidden px-4 py-3">
     <form method="GET" action="searchProduct.php">
-        <input type="search" name="query" placeholder="Tìm kiếm..." class="w-full glass-effect rounded-lg px-4 py-2 text-sm placeholder-slate-400 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" required>
+        <label class="sr-only" for="mobile-search">Tìm kiếm sản phẩm</label>
+        <input id="mobile-search" type="search" name="query" placeholder="Tìm sản phẩm..." class="w-full glass-effect rounded-lg px-4 py-2 text-sm placeholder-slate-400 text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" required>
     </form>
 </div>
 
 <!-- Mobile Navigation Panel -->
-<div id="mobileMenu" class="md:hidden hidden bg-[#071025] border-b border-indigo-500/10">
+<div id="mobileMenu" class="storefront-mobile-menu md:hidden hidden">
     <div class="px-4 py-3 space-y-2">
-        <a href="index.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Trang Chủ</a>
-        <a href="introduce.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Giới Thiệu</a>
-        <a href="contact.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Liên Hệ</a>
-        <a href="track-order.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Theo Dõi</a>
+        <a href="index.php" <?= $currentPage === 'index.php' ? 'aria-current="page"' : '' ?>>Trang Chủ</a>
+        <a href="introduce.php" <?= $currentPage === 'introduce.php' ? 'aria-current="page"' : '' ?>>Giới Thiệu</a>
+        <a href="contact.php" <?= $currentPage === 'contact.php' ? 'aria-current="page"' : '' ?>>Liên Hệ</a>
+        <a href="track-order.php" <?= $currentPage === 'track-order.php' ? 'aria-current="page"' : '' ?>>Theo Dõi</a>
         <?php if ($isLoggedIn && $isAdmin): ?>
-            <a href="admin/page-builder.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Quản Lý</a>
+            <a href="admin/page-builder.php">Quản Lý</a>
         <?php endif; ?>
         <div class="border-t border-slate-700/30 mt-2 pt-2"></div>
         <?php if ($isLoggedIn): ?>
-            <a href="user.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Tài Khoản</a>
-            <a href="wishlist.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Yêu Thích</a>
-            <a href="controller/c_logout.php" class="block text-rose-400 py-2 rounded-lg hover:bg-rose-500/10">Đăng Xuất</a>
+            <a href="user.php">Tài Khoản</a>
+            <a href="wishlist.php">Yêu Thích</a>
+            <a href="controller/c_logout.php">Đăng Xuất</a>
         <?php else: ?>
-            <a href="signin.php" class="block text-slate-200 py-2 rounded-lg hover:bg-indigo-500/10">Đăng Nhập</a>
-            <a href="signup.php" class="block text-indigo-300 py-2 rounded-lg hover:bg-indigo-500/20">Đăng Ký</a>
+            <a href="signIn.php">Đăng Nhập</a>
+            <a href="signUp.php">Đăng Ký</a>
         <?php endif; ?>
     </div>
 </div>
@@ -181,12 +185,53 @@
             if (menu.classList.contains('hidden')) {
                 menu.classList.remove('hidden');
                 menu.classList.add('block');
+                btn.setAttribute('aria-expanded', 'true');
+                btn.setAttribute('aria-label', 'Đóng menu');
                 btn.innerHTML = '<i class="fas fa-times"></i>';
             } else {
                 menu.classList.add('hidden');
                 menu.classList.remove('block');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.setAttribute('aria-label', 'Mở menu');
                 btn.innerHTML = '<i class="fas fa-bars"></i>';
             }
+        });
+
+        document.querySelectorAll('[data-site-menu-toggle]').forEach(function(toggle){
+            var dropdown = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (!dropdown) return;
+            toggle.addEventListener('click', function(){
+                var open = toggle.getAttribute('aria-expanded') === 'true';
+                document.querySelectorAll('[data-site-menu-toggle]').forEach(function(otherToggle){
+                    otherToggle.setAttribute('aria-expanded', 'false');
+                    var otherDropdown = document.getElementById(otherToggle.getAttribute('aria-controls'));
+                    if (otherDropdown && otherDropdown.parentElement) otherDropdown.parentElement.classList.remove('is-open');
+                });
+                if (!open) {
+                    toggle.setAttribute('aria-expanded', 'true');
+                    if (dropdown.parentElement) dropdown.parentElement.classList.add('is-open');
+                }
+            });
+        });
+
+        document.addEventListener('click', function(event){
+            document.querySelectorAll('[data-site-menu-toggle]').forEach(function(toggle){
+                var dropdown = document.getElementById(toggle.getAttribute('aria-controls'));
+                var group = dropdown && dropdown.parentElement;
+                if (group && !group.contains(event.target)) {
+                    toggle.setAttribute('aria-expanded', 'false');
+                    group.classList.remove('is-open');
+                }
+            });
+        });
+
+        document.addEventListener('keydown', function(event){
+            if (event.key !== 'Escape') return;
+            document.querySelectorAll('[data-site-menu-toggle]').forEach(function(toggle){
+                toggle.setAttribute('aria-expanded', 'false');
+                var dropdown = document.getElementById(toggle.getAttribute('aria-controls'));
+                if (dropdown && dropdown.parentElement) dropdown.parentElement.classList.remove('is-open');
+            });
         });
     })();
 </script>
