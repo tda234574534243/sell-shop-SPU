@@ -53,7 +53,7 @@ class M_voucher extends M_database {
             $values[] = $data['ValidTo'];
             $types .= 's';
         }
-        if (!empty($data['Quantity'])) {
+        if (array_key_exists('Quantity', $data) && $data['Quantity'] !== null && $data['Quantity'] !== '') {
             $fields[] = 'Quantity';
             $values[] = intval($data['Quantity']);
             $types .= 'i';
@@ -133,7 +133,7 @@ class M_voucher extends M_database {
             $updates[] = 'ValidTo = NULL';
         }
         
-        if (!empty($data['Quantity'])) {
+        if (array_key_exists('Quantity', $data) && $data['Quantity'] !== null && $data['Quantity'] !== '') {
             $updates[] = 'Quantity = ?';
             $values[] = intval($data['Quantity']);
             $types .= 'i';
@@ -272,6 +272,110 @@ class M_voucher extends M_database {
         }
         
         return true;
+    }
+
+    public function validateCode($code, $today = null) {
+        $voucher = $this->getByCode(trim((string)$code));
+        if (!$voucher) {
+            return [
+                'valid' => false,
+                'reason' => 'not_found',
+                'message' => 'Mã giảm giá không tồn tại',
+                'voucher' => null
+            ];
+        }
+
+        $today = $today ?: date('Y-m-d');
+
+        if (!empty($voucher['ValidFrom']) && $voucher['ValidFrom'] > $today) {
+            return [
+                'valid' => false,
+                'reason' => 'not_started',
+                'message' => 'Mã giảm giá chưa có hiệu lực',
+                'voucher' => $voucher
+            ];
+        }
+
+        if (!empty($voucher['ValidTo']) && $voucher['ValidTo'] < $today) {
+            return [
+                'valid' => false,
+                'reason' => 'expired',
+                'message' => 'Mã giảm giá đã hết hạn',
+                'voucher' => $voucher
+            ];
+        }
+
+        if ($voucher['Quantity'] !== null && intval($voucher['Quantity']) <= 0) {
+            return [
+                'valid' => false,
+                'reason' => 'exhausted',
+                'message' => 'Mã giảm giá đã hết',
+                'voucher' => $voucher
+            ];
+        }
+
+        return [
+            'valid' => true,
+            'reason' => null,
+            'message' => 'Mã giảm giá hợp lệ',
+            'voucher' => $voucher
+        ];
+    }
+
+    public function consumeCode($code, $today = null) {
+        $validation = $this->validateCode($code, $today);
+        if (!$validation['valid']) {
+            return $validation;
+        }
+
+        $voucher = $validation['voucher'];
+        $conn = $this->getConnection();
+
+        if ($voucher['Quantity'] !== null) {
+            $stmt = $conn->prepare(
+                "UPDATE Vouchers
+                 SET Quantity = Quantity - 1
+                 WHERE id = ? AND Quantity > 0
+                   AND (ValidFrom IS NULL OR ValidFrom <= ?)
+                   AND (ValidTo IS NULL OR ValidTo >= ?)"
+            );
+            if ($stmt === false) {
+                return ['valid' => false, 'reason' => 'server_error', 'message' => 'Không thể sử dụng mã giảm giá', 'voucher' => null];
+            }
+            $today = $today ?: date('Y-m-d');
+            $id = intval($voucher['id']);
+            $stmt->bind_param('iss', $id, $today, $today);
+            if (!$stmt->execute() || $stmt->affected_rows !== 1) {
+                return ['valid' => false, 'reason' => 'exhausted', 'message' => 'Mã giảm giá đã hết hoặc không còn hiệu lực', 'voucher' => null];
+            }
+        } else {
+            $stmt = $conn->prepare(
+                "SELECT id FROM Vouchers
+                 WHERE id = ? AND Quantity IS NULL
+                   AND (ValidFrom IS NULL OR ValidFrom <= ?)
+                   AND (ValidTo IS NULL OR ValidTo >= ?)"
+            );
+            if ($stmt === false) {
+                return ['valid' => false, 'reason' => 'server_error', 'message' => 'Không thể sử dụng mã giảm giá', 'voucher' => null];
+            }
+            $today = $today ?: date('Y-m-d');
+            $id = intval($voucher['id']);
+            $stmt->bind_param('iss', $id, $today, $today);
+            if (!$stmt->execute()) {
+                return ['valid' => false, 'reason' => 'server_error', 'message' => 'Không thể sử dụng mã giảm giá', 'voucher' => null];
+            }
+            $result = $stmt->get_result();
+            if (!$result || $result->num_rows !== 1) {
+                return ['valid' => false, 'reason' => 'expired', 'message' => 'Mã giảm giá không còn hiệu lực', 'voucher' => null];
+            }
+        }
+
+        return [
+            'valid' => true,
+            'reason' => null,
+            'message' => 'Mã giảm giá hợp lệ',
+            'voucher' => $voucher
+        ];
     }
 }
 

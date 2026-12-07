@@ -39,6 +39,79 @@
            return $this->excuteQuery();
        }
 
+       public function applyVnpayResult($maHD, $amountMinor, $responseCode, $transactionStatus) {
+           if (!ctype_digit((string)$maHD) || !ctype_digit((string)$amountMinor)) {
+               return ['result' => 'invalid_input'];
+           }
+
+           $conn = $this->getConnection();
+           if (!$conn->begin_transaction()) {
+               return ['result' => 'server_error'];
+           }
+
+           try {
+               $stmt = $conn->prepare("SELECT SoTien, `Status` FROM HoaDon WHERE MaHD = ? FOR UPDATE");
+               if (!$stmt) {
+                   throw new RuntimeException($conn->error);
+               }
+               $orderId = (int)$maHD;
+               $stmt->bind_param('i', $orderId);
+               if (!$stmt->execute()) {
+                   throw new RuntimeException($stmt->error);
+               }
+               $order = $stmt->get_result()->fetch_assoc();
+               if (!$order) {
+                   $conn->rollback();
+                   return ['result' => 'not_found'];
+               }
+
+               $expectedMinor = (int)round((float)$order['SoTien'] * 100);
+               if ($expectedMinor !== (int)$amountMinor) {
+                   $conn->rollback();
+                   return ['result' => 'invalid_amount'];
+               }
+
+               if (($order['Status'] ?? '') !== 'Chờ thanh toán') {
+                   $conn->commit();
+                   return [
+                       'result' => 'already_confirmed',
+                       'paid' => ($order['Status'] === 'Đã thanh toán')
+                   ];
+               }
+
+               $paid = ($responseCode === '00' && $transactionStatus === '00');
+               $newStatus = $paid ? 'Đã thanh toán' : 'Thanh toán thất bại';
+               $itemStatus = $paid ? 'Đang chuẩn bị hàng' : 'Thanh toán thất bại';
+
+               $updateOrder = $conn->prepare("UPDATE HoaDon SET `Status` = ?, NgayThanhToan = NOW() WHERE MaHD = ?");
+               if (!$updateOrder) {
+                   throw new RuntimeException($conn->error);
+               }
+               $updateOrder->bind_param('si', $newStatus, $orderId);
+               if (!$updateOrder->execute() || $updateOrder->affected_rows !== 1) {
+                   throw new RuntimeException($updateOrder->error ?: 'Order status was not updated');
+               }
+
+               $updateItems = $conn->prepare("UPDATE LS_Mua SET State = ?, NgayMua = NgayMua WHERE MaHD = ?");
+               if (!$updateItems) {
+                   throw new RuntimeException($conn->error);
+               }
+               $updateItems->bind_param('si', $itemStatus, $orderId);
+               if (!$updateItems->execute()) {
+                   throw new RuntimeException($updateItems->error);
+               }
+
+               if (!$conn->commit()) {
+                   throw new RuntimeException($conn->error);
+               }
+               return ['result' => 'confirmed', 'paid' => $paid];
+           } catch (Throwable $e) {
+               $conn->rollback();
+               error_log('[vnpay] Failed to update invoice: ' . $e->getMessage());
+               return ['result' => 'server_error'];
+           }
+       }
+
         public function getHoaDon($maHD)
         {
             $this->setQuery("SELECT * FROM HoaDon WHERE MaHD = '$maHD'");

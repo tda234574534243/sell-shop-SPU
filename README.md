@@ -48,10 +48,12 @@ Luồng đơn hàng ngắn gọn: Client → `controller/c_thanhToan.php` (tính
    - Nếu muốn chạy thủ công: import `install/full_schema.sql` hoặc `install/create_db.sql` bằng phpMyAdmin hoặc MySQL client.
 
 3) Cấu hình kết nối DB
-   - Mở file `model/m_database.php` và kiểm tra cấu hình host/user/password/dbName. Mặc định thường là `localhost`, `root`, `""`.
+   - Mở file `model/m_database.php` và kiểm tra cấu hình host/user/password/dbName. Mặc định local là `127.0.0.1`, `root`, `""`; dùng IP loopback để tránh chậm phân giải `localhost` trên Windows.
 
 4) Cấu hình VNPAY (nếu dùng)
-   - Mở `vnpay_php/config.php` và cập nhật `vnp_TmnCode`, `vnp_HashSecret`, `vnp_Returnurl` theo thông tin sandbox/merchant.
+   - Dùng đúng bộ credentials Sandbox được VNPay cấp qua email; giữ `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` trong environment, không ghi vào source. Endpoint theo bộ test mới là `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (có thể đặt qua `VNPAY_PAYMENT_URL`). Luồng PAY hiện vẫn dùng API `2.1.0`.
+   - Khi chạy local, đặt `VNPAY_RETURN_URL` về handler local, ví dụ `http://localhost:8080/sell-shop-SPU/vnpay_php/vnpay_return.php`. Trình duyệt người dùng có thể quay về localhost; tuy nhiên IPN là GET server-to-server và cần URL public HTTPS, nên localhost không nhận được IPN từ VNPay. Nếu cần kiểm thử IPN thật, dùng URL public HTTPS.
+   - Không đưa mã merchant/secret thật vào Git. Dùng sandbox credentials và giữ `VNPAY_HASH_SECRET` trong cấu hình môi trường.
 
 5) (Tùy chọn) Chatbot proxy
    - Nếu bạn muốn bật chatbot, vào folder `chatbot/`, chỉnh `.env` (set `GEMINI_API_KEY`, `GEMINI_MODEL`), chạy `npm install` rồi `node server.js`.

@@ -6,10 +6,11 @@ date_default_timezone_set('Asia/Ho_Chi_Minh');
  * and open the template in the editor.
  */
   
-$vnp_TmnCode = "WZPV0DHT"; //Mã định danh merchant kết nối (Terminal Id)
-$vnp_HashSecret = "BGMIUP1BGW0OZF77U3LS3IXNFVEPQNDS"; //Secret key
-$vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-$vnp_Returnurl = "http://localhost/sell-shop-SPU/vnpay_php/vnpay_return.php";
+$vnp_TmnCode = getenv('VNPAY_TMN_CODE') ?: "E1FHLKD5";
+$vnp_HashSecret = getenv('VNPAY_HASH_SECRET') ?: "ELJYGMDDOBNYIBSULHRMKTSCNNNOXGVG";
+$vnp_Url = getenv('VNPAY_PAYMENT_URL') ?: "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html";
+$vnp_Returnurl = getenv('VNPAY_RETURN_URL') ?: "http://localhost:8080/sell-shop-SPU/vnpay_php/vnpay_return.php";
+$vnp_IpnUrl = getenv('VNPAY_IPN_URL') ?: "";
 $vnp_apiUrl = "http://sandbox.vnpayment.vn/merchant_webapi/merchant.html";
 $apiUrl = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
 //Config input format

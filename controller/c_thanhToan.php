@@ -46,19 +46,21 @@
         unset($_SESSION['cod_captcha']);
     }
     
-    // Kiểm tra và xử lý voucher nếu có
-    $voucherId = null;
+    // Validate and atomically consume voucher before creating the order.
+    $voucher = null;
     if (!empty($voucherCode)) {
-        $voucher = $voucherModel->getByCode($voucherCode);
-        if ($voucher) {
-            $voucherId = $voucher['id'];
-            
-            // Giảm số lượng voucher
-            if (!empty($voucher['Quantity']) && $voucher['Quantity'] > 0) {
-                $newQuantity = $voucher['Quantity'] - 1;
-                $voucherModel->updateQuantity($voucherId, $newQuantity);
-            }
+        $consumed = $voucherModel->consumeCode($voucherCode);
+        if (!$consumed['valid']) {
+            $_SESSION['toast'] = [
+                'title' => 'Voucher không hợp lệ',
+                'message' => $consumed['message'],
+                'type' => 'error',
+                'duration' => 4000
+            ];
+            header("Location: ../payProduct.php?action=checkout");
+            exit;
         }
+        $voucher = $consumed['voucher'];
     }
     // Lấy giỏ hàng trước để tính toán trên server (product total, shipping, voucher)
     $cartItems = $cart->getCartItems($maKH);

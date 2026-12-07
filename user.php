@@ -278,7 +278,293 @@
     }
 </style>
 
-<div class="main__container glass-effect soft-shadow">
+<style>
+.profile-page {
+    width: min(1180px, calc(100% - 32px));
+    margin: 32px auto 48px;
+}
+.profile-hero,
+.profile-shell,
+.order-card {
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.82));
+    box-shadow: 0 18px 50px rgba(2, 6, 23, 0.28);
+}
+.profile-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+.profile-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -70px;
+    top: -130px;
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.16);
+    filter: blur(2px);
+}
+.profile-hero-avatar,
+.profile-avatar {
+    position: relative;
+    z-index: 1;
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    border-radius: 18px;
+    object-fit: cover;
+    border: 3px solid rgba(129, 140, 248, 0.72);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.24);
+}
+.profile-avatar-placeholder {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    font-size: 1.65rem;
+    font-weight: 800;
+}
+.profile-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.profile-hero-copy h1 {
+    margin: 0 0 6px;
+    color: #f8fafc;
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+}
+.profile-hero-copy p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.92rem;
+}
+.profile-shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px;
+    border-radius: 20px;
+}
+.profile-sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 16px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.48);
+    border: 1px solid rgba(148, 163, 184, 0.08);
+}
+.profile-avatar-wrap {
+    width: 150px;
+    text-align: center;
+}
+.profile-avatar-wrap .profile-avatar,
+.profile-avatar-wrap .profile-avatar-placeholder {
+    width: 150px;
+    height: 150px;
+    flex-basis: 150px;
+    border-radius: 24px;
+}
+.profile-avatar-wrap .profile-avatar-placeholder {
+    margin: 0 auto;
+    font-size: 3.2rem;
+}
+.avatar-upload {
+    width: 100%;
+}
+.avatar-upload input[type="file"] {
+    height: auto !important;
+    min-height: 42px !important;
+    padding: 8px !important;
+    font-size: 0.78rem !important;
+    color: #94a3b8;
+}
+.profile-meta {
+    width: 100%;
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+}
+.profile-meta div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(148, 163, 184, 0.05);
+}
+.profile-meta i { color: #818cf8; width: 16px; text-align: center; }
+.profile-form { min-width: 0; }
+.profile-section-title,
+.history-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    color: #f1f5f9;
+    font-size: 1.15rem;
+}
+.profile-section-title i,
+.history-title i { color: #818cf8; }
+.profile-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+.profile-field.full { grid-column: 1 / -1; }
+.profile-field label,
+.password-section label {
+    display: block;
+    margin: 0 0 7px;
+    color: #cbd5e1;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.profile-field input,
+.profile-field textarea,
+.password-section input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 11px;
+    background: rgba(2, 6, 23, 0.34);
+    color: #e2e8f0;
+    padding: 12px 14px;
+    outline: none;
+    transition: 0.18s ease;
+}
+.profile-field textarea { min-height: 88px; resize: vertical; }
+.profile-field input:focus,
+.profile-field textarea:focus,
+.password-section input:focus {
+    border-color: rgba(129, 140, 248, 0.75);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+.profile-field input.readonly-muted {
+    cursor: not-allowed;
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.05);
+}
+.field-hint {
+    display: block;
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 0.75rem;
+}
+.password-section {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+.password-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.profile-submit-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+.profile-submit {
+    min-height: 46px;
+    border: 0;
+    border-radius: 11px;
+    padding: 12px 20px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.24);
+}
+.profile-submit i { margin-right: 7px; }
+.history-section { margin-top: 24px; }
+.history-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.order-card {
+    border-radius: 16px;
+    padding: 18px;
+}
+.order-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.order-card-title {
+    color: #f1f5f9;
+    font-weight: 800;
+    font-size: 0.92rem;
+}
+.order-status,
+.order-card-date {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 6px 9px;
+    background: rgba(99, 102, 241, 0.12);
+    color: #a5b4fc;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.order-card-items { display: grid; gap: 8px; }
+.order-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(2, 6, 23, 0.22);
+    border: 0;
+}
+.order-item-name { color: #e2e8f0; }
+.order-item-qty { color: #94a3b8; }
+.order-item-right { color: #c7d2fe; font-weight: 800; white-space: nowrap; }
+.order-total {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+}
+.empty-note {
+    grid-column: 1 / -1;
+    border-radius: 14px;
+    background: rgba(30, 41, 59, 0.46);
+}
+@media (max-width: 900px) {
+    .profile-shell { grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
+    .profile-avatar-wrap, .profile-avatar-wrap .profile-avatar, .profile-avatar-wrap .profile-avatar-placeholder { width: 130px; height: 130px; flex-basis: 130px; }
+    .password-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+    .profile-page { width: min(100% - 20px, 1180px); margin-top: 16px; }
+    .profile-hero { padding: 18px; border-radius: 16px; }
+    .profile-shell { grid-template-columns: 1fr; padding: 16px; border-radius: 16px; }
+    .profile-sidebar { align-items: flex-start; }
+    .profile-avatar-wrap { width: 120px; }
+    .profile-avatar-wrap .profile-avatar, .profile-avatar-wrap .profile-avatar-placeholder { width: 120px; height: 120px; flex-basis: 120px; }
+    .avatar-upload { max-width: 220px; }
+    .profile-fields { grid-template-columns: 1fr; }
+    .profile-field.full { grid-column: auto; }
+    .profile-submit-row { justify-content: stretch; }
+    .profile-submit { width: 100%; }
+    .history-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="profile-page">
     <?php
         include_once('model/m_account.php');
         include_once('model/m_giohang.php');
@@ -301,57 +587,97 @@
         $lsMua->close();
     ?>
 
-    <h2>Thông tin cá nhân</h2>
-    <div class="profile-card">
-    <form action="controller/c_updateProfile.php" method="post" enctype="multipart/form-data">
-        <div class="profile-grid">
-            <div class="avatar-box">
+    <?php
+        $displayName = trim((string)($user['TenTK'] ?? 'Người dùng'));
+        $nameParts = preg_split('/\s+/', $displayName);
+        $initials = '';
+        if (is_array($nameParts)) {
+            $initials = mb_substr($nameParts[0], 0, 1, 'UTF-8');
+            if (count($nameParts) > 1) $initials .= mb_substr(end($nameParts), 0, 1, 'UTF-8');
+        }
+    ?>
+
+    <section class="profile-hero">
+        <?php if (!empty($user['Avatar'])): ?>
+            <img class="profile-hero-avatar" src="<?= htmlspecialchars($user['Avatar']) ?>" alt="Avatar của <?= htmlspecialchars($displayName) ?>">
+        <?php else: ?>
+            <div class="profile-hero-avatar profile-avatar-placeholder"><?= htmlspecialchars(strtoupper($initials)) ?></div>
+        <?php endif; ?>
+        <div class="profile-hero-copy">
+            <h1><?= htmlspecialchars($displayName) ?></h1>
+            <p><i class="fas fa-envelope" style="margin-right:6px;color:#818cf8;"></i><?= htmlspecialchars($user['Email']) ?></p>
+        </div>
+    </section>
+
+    <section class="profile-shell">
+        <aside class="profile-sidebar">
+            <div class="profile-avatar-wrap">
                 <?php if (!empty($user['Avatar'])): ?>
-                    <img src="<?= htmlspecialchars($user['Avatar']) ?>" alt="Avatar">
+                    <img class="profile-avatar" src="<?= htmlspecialchars($user['Avatar']) ?>" alt="Avatar của <?= htmlspecialchars($displayName) ?>">
                 <?php else: ?>
-                    <div style="width:100%;max-width:140px;aspect-ratio:1;background:#1e293b;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#64748b;font-weight:600;font-size:0.85rem;border:1px solid rgba(255,255,255,0.04);">No Avatar</div>
+                    <div class="profile-avatar profile-avatar-placeholder"><?= htmlspecialchars(strtoupper($initials)) ?></div>
                 <?php endif; ?>
-                <input type="file" name="Avatar" accept="image/*">
             </div>
-            <div style="flex:1;">
+            <form class="avatar-upload" action="controller/c_updateProfile.php" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="HoTen" value="<?= htmlspecialchars($displayName) ?>">
+                <input type="hidden" name="SDT" value="<?= htmlspecialchars($user['SDT']) ?>">
+                <input type="hidden" name="DiaChi" value="<?= htmlspecialchars($user['DiaChi']) ?>">
+                <input type="file" name="Avatar" accept="image/*" onchange="this.form.submit()">
+            </form>
+            <div class="profile-meta">
+                <div><i class="fas fa-phone"></i><span><?= htmlspecialchars($user['SDT']) ?></span></div>
+                <div><i class="fas fa-location-dot"></i><span><?= htmlspecialchars($user['DiaChi']) ?></span></div>
+            </div>
+        </aside>
 
-            <div>
-                <label for="HoTen">Họ tên:</label>
-                <input type="text" name="HoTen" value="<?= htmlspecialchars($user['TenTK']) ?>" required>
-
-                <label for="Email">Email:</label>
-                <input type="email" name="Email" value="<?= htmlspecialchars($user['Email']) ?>" readonly class="readonly-muted" aria-disabled="true">
-                <small style="display:block;color:#94a3b8;margin-bottom:8px;">Email không thể thay đổi từ đây. Liên hệ quản trị nếu muốn cập nhật.</small>
-
-                <label for="SDT">Số điện thoại:</label>
-                <input type="text" name="SDT" value="<?= htmlspecialchars($user['SDT']) ?>">
-
-                <label for="DiaChi">Địa chỉ:</label>
-                <textarea name="DiaChi"><?= htmlspecialchars($user['DiaChi']) ?></textarea>
-
-                <hr>
-                <h3 style="margin-top:6px;margin-bottom:8px;font-size:1rem;color:#444;">Đổi mật khẩu</h3>
-                <label for="CurrentPassword">Mật khẩu hiện tại (nhập nếu muốn đổi):</label>
-                <input type="password" name="CurrentPassword">
-
-                <label for="NewPassword">Mật khẩu mới:</label>
-                <input type="password" name="NewPassword">
-
-                <label for="ConfirmPassword">Xác nhận mật khẩu mới:</label>
-                <input type="password" name="ConfirmPassword">
-
-                <div style="margin-top:12px;">
-                    <button type="submit">Cập nhật hồ sơ</button>
+        <form class="profile-form" action="controller/c_updateProfile.php" method="post" enctype="multipart/form-data">
+            <h2 class="profile-section-title"><i class="fas fa-user-pen"></i>Thông tin cá nhân</h2>
+            <div class="profile-fields">
+                <div class="profile-field">
+                    <label for="HoTen">Họ và tên</label>
+                    <input type="text" id="HoTen" name="HoTen" value="<?= htmlspecialchars($displayName) ?>" required>
+                </div>
+                <div class="profile-field">
+                    <label for="Email">Email</label>
+                    <input type="email" id="Email" name="Email" value="<?= htmlspecialchars($user['Email']) ?>" readonly class="readonly-muted" aria-disabled="true">
+                    <small class="field-hint">Email chỉ được thay đổi bởi quản trị viên.</small>
+                </div>
+                <div class="profile-field">
+                    <label for="SDT">Số điện thoại</label>
+                    <input type="text" id="SDT" name="SDT" value="<?= htmlspecialchars($user['SDT']) ?>">
+                </div>
+                <div class="profile-field">
+                    <label for="DiaChi">Địa chỉ</label>
+                    <input type="text" id="DiaChi" name="DiaChi" value="<?= htmlspecialchars($user['DiaChi']) ?>">
                 </div>
             </div>
-        </div>
-    </form>
-    </div>
 
-    <hr>
+            <div class="password-section">
+                <h3 class="profile-section-title"><i class="fas fa-shield-halved"></i>Đổi mật khẩu</h3>
+                <div class="password-grid">
+                    <div>
+                        <label for="CurrentPassword">Mật khẩu hiện tại</label>
+                        <input type="password" id="CurrentPassword" name="CurrentPassword" autocomplete="current-password">
+                    </div>
+                    <div>
+                        <label for="NewPassword">Mật khẩu mới</label>
+                        <input type="password" id="NewPassword" name="NewPassword" autocomplete="new-password">
+                    </div>
+                    <div>
+                        <label for="ConfirmPassword">Xác nhận mật khẩu</label>
+                        <input type="password" id="ConfirmPassword" name="ConfirmPassword" autocomplete="new-password">
+                    </div>
+                </div>
+            </div>
+            <div class="profile-submit-row">
+                <button class="profile-submit" type="submit"><i class="fas fa-floppy-disk"></i>Lưu thay đổi</button>
+            </div>
+        </form>
+    </section>
 
-    <h2>Lịch sử mua hàng</h2>
-    <div class="orders-wrap">
+    <section class="history-section">
+        <h2 class="history-title"><i class="fas fa-clock-rotate-left"></i>Lịch sử mua hàng</h2>
+        <div class="history-grid">
     <?php 
         // Display pending cart items
         $hasRows = false;
@@ -453,5 +779,7 @@
         }
         $hoadonModel->close();
     ?>
+        </div>
+    </section>
 </div>
 <?php include('template/footer.php') ?>

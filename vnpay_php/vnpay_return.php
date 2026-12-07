@@ -1,154 +1,92 @@
+<?php
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/vnpay_lib.php';
+require_once __DIR__ . '/../model/m_hoadon.php';
+
+$params = [];
+foreach ($_GET as $key => $value) {
+    if (strpos($key, 'vnp_') === 0 && is_scalar($value)) {
+        $params[$key] = (string)$value;
+    }
+}
+
+$message = 'Không thể xác minh kết quả thanh toán.';
+$resultClass = 'text-danger';
+$verified = VnpayLibrary::verifySignature($params, $vnp_HashSecret)
+    && ($params['vnp_TmnCode'] ?? '') === $vnp_TmnCode;
+
+if ($verified
+    && isset($params['vnp_TxnRef'], $params['vnp_Amount'], $params['vnp_ResponseCode'], $params['vnp_TransactionStatus'])
+    && ctype_digit($params['vnp_Amount'])) {
+    $model = new M_hoadon();
+    $result = $model->applyVnpayResult(
+        $params['vnp_TxnRef'],
+        $params['vnp_Amount'],
+        $params['vnp_ResponseCode'],
+        $params['vnp_TransactionStatus']
+    );
+    $model->close();
+
+    if ($result['result'] === 'confirmed' && !empty($result['paid'])) {
+        $message = 'Thanh toán thành công. Đơn hàng đã được xác nhận.';
+        $resultClass = 'text-success';
+    } elseif ($result['result'] === 'already_confirmed' && !empty($result['paid'])) {
+        $message = 'Thanh toán thành công. Đơn hàng đã được xác nhận.';
+        $resultClass = 'text-success';
+    } elseif ($result['result'] === 'confirmed' || $result['result'] === 'already_confirmed') {
+        $message = 'Giao dịch chưa thanh toán thành công. Bạn có thể tạo đơn hàng mới để thử lại.';
+    } elseif ($result['result'] === 'not_found') {
+        $message = 'Không tìm thấy đơn hàng tương ứng.';
+    } elseif ($result['result'] === 'invalid_amount') {
+        $message = 'Số tiền thanh toán không khớp với đơn hàng.';
+    } elseif ($result['result'] === 'server_error') {
+        http_response_code(500);
+        $message = 'Hệ thống chưa cập nhật được đơn hàng. Vui lòng liên hệ hỗ trợ.';
+    }
+}
+
+$escape = static function ($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+};
+?>
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
-        <meta name="description" content="">
-        <meta name="author" content="">
-        <title>VNPAY RESPONSE</title>
-        <!-- Bootstrap core CSS -->
-        <link href="/vnpay_php/assets/bootstrap.min.css" rel="stylesheet"/>
-        <!-- Custom styles for this template -->
-        <link href="/vnpay_php/assets/jumbotron-narrow.css" rel="stylesheet">         
-        <script src="/vnpay_php/assets/jquery-1.11.3.min.js"></script>
-    </head>
-    <body>
-        <?php
-        require_once("./config.php");
-        $vnp_SecureHash = $_GET['vnp_SecureHash'];
-        $inputData = array();
-        foreach ($_GET as $key => $value) {
-            if (substr($key, 0, 4) == "vnp_") {
-                $inputData[$key] = $value;
-            }
-        }
-        
-        unset($inputData['vnp_SecureHash']);
-        ksort($inputData);
-        $i = 0;
-        $hashData = "";
-        foreach ($inputData as $key => $value) {
-            if ($i == 1) {
-                $hashData = $hashData . '&' . urlencode($key) . "=" . urlencode($value);
-            } else {
-                $hashData = $hashData . urlencode($key) . "=" . urlencode($value);
-                $i = 1;
-            }
-        }
-
-        $secureHash = hash_hmac('sha512', $hashData, $vnp_HashSecret);
-        // Include application models so we can update invoice status
-        include_once __DIR__ . '/../model/m_database.php';
-        include_once __DIR__ . '/../model/m_hoadon.php';
-        include_once __DIR__ . '/../model/m_lsMua.php';
-        $hdModel = new M_hoadon();
-        $lsModel = new M_lsMua();
-        ?>
-        <!--Begin display -->
-        <div class="container">
-            <div class="header clearfix">
-                <h3 class="text-muted">VNPAY RESPONSE</h3>
-            </div>
-            <div class="table-responsive">
-                <div class="form-group">
-                    <label >Mã đơn hàng:</label>
-
-                    <label><?php echo $_GET['vnp_TxnRef'] ?></label>
-                </div>    
-                <div class="form-group">
-
-                    <label >Số tiền:</label>
-                    <label><?php echo $_GET['vnp_Amount'] ?></label>
-                </div>  
-                <div class="form-group">
-                    <label >Nội dung thanh toán:</label>
-                    <label><?php echo $_GET['vnp_OrderInfo'] ?></label>
-                </div> 
-                <div class="form-group">
-                    <label >Mã phản hồi (vnp_ResponseCode):</label>
-                    <label><?php echo $_GET['vnp_ResponseCode'] ?></label>
-                </div> 
-                <div class="form-group">
-                    <label >Mã GD Tại VNPAY:</label>
-                    <label><?php echo $_GET['vnp_TransactionNo'] ?></label>
-                </div> 
-                <div class="form-group">
-                    <label >Mã Ngân hàng:</label>
-                    <label><?php echo $_GET['vnp_BankCode'] ?></label>
-                </div> 
-                <div class="form-group">
-                    <label >Thời gian thanh toán:</label>
-                    <label><?php echo $_GET['vnp_PayDate'] ?></label>
-                </div> 
-                <div class="form-group">
-                    <label >Kết quả:</label>
-                    <label>
-                        <?php
-                        if ($secureHash == $vnp_SecureHash) {
-                            if (isset($_GET['vnp_ResponseCode']) && $_GET['vnp_ResponseCode'] == '00') {
-                                // Payment success according to VNPAY. Verify amount and update order status.
-                                $maHD = isset($_GET['vnp_TxnRef']) ? $_GET['vnp_TxnRef'] : '';
-                                $vnpAmountRaw = isset($_GET['vnp_Amount']) ? $_GET['vnp_Amount'] : '0';
-                                // VNPAY sends amount in smallest currency unit (e.g., cents) — sample uses 100x.
-                                // Use floatval/string handling to avoid 32-bit intval overflow on large amounts.
-                                if (is_numeric($vnpAmountRaw)) {
-                                    $vnpAmount = floatval($vnpAmountRaw) / 100.0;
-                                } else {
-                                    $vnpAmount = 0.0;
-                                }
-                                error_log("[vnpay_return] raw_vnp_Amount={$vnpAmountRaw} parsed_vnpAmount={$vnpAmount} maHD={$maHD}");
-
-                                $msg = '';
-                                if ($maHD === '') {
-                                    $msg = "<span style='color:red'>Không có mã đơn hàng (vnp_TxnRef)</span>";
-                                } else {
-                                    $res = $hdModel->getHoaDon($maHD);
-                                    if ($res && $res->num_rows > 0) {
-                                        $row = $res->fetch_assoc();
-                                        $storedAmount = floatval($row['SoTien']);
-                                        if (abs($storedAmount - $vnpAmount) > 0.1) {
-                                            error_log("VNPAY amount mismatch for MaHD={$maHD} vnp={$vnpAmount} db={$storedAmount}");
-                                            $msg = "<span style='color:red'>Số tiền không khớp, thanh toán bị hủy tạm thời</span>";
-                                        } else {
-                                            $upd = $hdModel->updateStatus($maHD, 'Đã thanh toán');
-                                            if ($upd !== false) {
-                                                // Also update line-item states so UI shows 'Đang chuẩn bị hàng'
-                                                $lsUpd = $lsModel->updateStateByMaHD($maHD, 'Đang chuẩn bị hàng');
-                                                if ($lsUpd !== false) {
-                                                    $msg = "<span style='color:blue'>GD Thanh cong. Hóa đơn và trạng thái mặt hàng đã được cập nhật.</span>";
-                                                    echo "<script>window.location.href='http://localhost/sell-shop-SPU/index.php';</script>";
-                                                } else {
-                                                    error_log("Failed to update LS_Mua states for MaHD={$maHD}");
-                                                    $msg = "<span style='color:orange'>GD Thanh cong. Tuy nhiên không cập nhật được trạng thái mặt hàng.</span>";
-                                                }
-                                            } else {
-                                                $msg = "<span style='color:orange'>GD Thanh cong nhưng không cập nhật được hóa đơn.</span>";
-                                            }
-                                        }
-                                    } else {
-                                        $msg = "<span style='color:red'>Không tìm thấy hóa đơn tương ứng</span>";
-                                    }
-                                }
-                                echo $msg;
-                            } else {
-                                echo "<span style='color:red'>GD Khong thanh cong</span>";
-                            }
-                        } else {
-                            echo "<span style='color:red'>Chu ky khong hop le</span>";
-                        }
-                        ?>
-
-                    </label>
-                </div> 
-            </div>
-            <p>
-                &nbsp;
-            </p>
-            <footer class="footer">
-                   <p>&copy; VNPAY <?php echo date('Y')?></p>
-            </footer>
-        </div>  
-    </body>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kết quả thanh toán</title>
+    <link href="./assets/bootstrap.min.css" rel="stylesheet">
+    <link href="./assets/jumbotron-narrow.css" rel="stylesheet">
+    <style>
+        body { background: #f5f7fb; }
+        .container { max-width: 720px; margin-top: 40px; }
+        .result-card { padding: 28px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; }
+        .result-card h2 { margin-top: 0; }
+        .result-message { font-size: 1.1rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <section class="result-card">
+            <h2>Kết quả thanh toán</h2>
+            <p class="result-message <?= $resultClass ?>"><?= $escape($message) ?></p>
+            <?php if ($verified): ?>
+                <dl class="row">
+                    <dt class="col-sm-4">Mã đơn hàng</dt>
+                    <dd class="col-sm-8"><?= $escape($params['vnp_TxnRef'] ?? '') ?></dd>
+                    <dt class="col-sm-4">Số tiền</dt>
+                    <dd class="col-sm-8">
+                        <?= isset($params['vnp_Amount']) && ctype_digit($params['vnp_Amount'])
+                            ? number_format(((int)$params['vnp_Amount']) / 100, 0, ',', '.') . ' VND'
+                            : '—' ?>
+                    </dd>
+                    <dt class="col-sm-4">Mã phản hồi</dt>
+                    <dd class="col-sm-8"><?= $escape($params['vnp_ResponseCode'] ?? '') ?></dd>
+                </dl>
+            <?php endif; ?>
+            <a class="btn btn-primary" href="../index.php">Về trang chủ</a>
+            <a class="btn btn-outline-secondary" href="../user.php">Xem đơn hàng</a>
+        </section>
+    </main>
+</body>
 </html>

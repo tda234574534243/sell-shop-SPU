@@ -1,6 +1,6 @@
 <?php
     class M_database {
-        public $CONFIG_serverName = "localhost";
+        public $CONFIG_serverName = "127.0.0.1";
         public $CONFIG_userName = "root";
         public $CONFIG_password = "";
         public $CONFIG_dbName = "salespage";
