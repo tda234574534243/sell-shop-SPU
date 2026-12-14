@@ -28,6 +28,46 @@
         include('template/footer.php');
         exit;
     }
+
+    require_once 'model/m_comment.php';
+    $cm = new M_comment();
+    $avg = $cm->getAverageRating($product['MaSP']);
+    $commentsResult = $cm->getCommentsByProduct($product['MaSP']);
+    $reviews = [];
+    $ratingDistribution = array_fill(1, 5, 0);
+    $viewerId = $_SESSION['user_id'] ?? null;
+    $viewerIsAdmin = isset($_SESSION['levelID']) && $_SESSION['levelID'] == 1;
+    $viewerReviewId = null;
+
+    if ($commentsResult) {
+        while ($review = $commentsResult->fetch_assoc()) {
+            $review['isOwner'] = $viewerId !== null && $viewerId == $review['MaTK'];
+            $review['canEdit'] = $viewerIsAdmin
+                || ($review['isOwner'] && $cm->userCanReview($product['MaSP'], $review['MaTK']));
+            if (!empty($review['Hidden']) && !$review['isOwner'] && !$viewerIsAdmin) {
+                continue;
+            }
+
+            if ($review['isOwner'] && $viewerReviewId === null) {
+                $viewerReviewId = (int)$review['id'];
+            }
+            $reviews[] = $review;
+            $rating = (int)($review['Rating'] ?? 0);
+            if (empty($review['Hidden']) && $rating >= 1 && $rating <= 5) {
+                $ratingDistribution[$rating]++;
+            }
+        }
+    }
+
+    $ratingCount = array_sum($ratingDistribution);
+    $averageRating = (float)($avg['avg'] ?? 0);
+    $roundedRating = (int)round($averageRating);
+    $hasReview = false;
+    $canReview = false;
+    if ($viewerId !== null) {
+        $hasReview = $cm->userHasComment($product['MaSP'], $viewerId);
+        $canReview = $cm->userCanReview($product['MaSP'], $viewerId);
+    }
 ?>
 
 <main class="storefront-product-detail max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
@@ -45,60 +85,34 @@
         <div class="col-span-12 md:col-span-7">
             <div class="storefront-product-summary soft-shadow glass-effect rounded-2xl p-5 sm:p-7">
                 <?php if (!empty($product['PhanLoai'])): ?>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-400/10 border border-indigo-300/20 text-xs font-semibold text-indigo-200 mb-3"><?= htmlspecialchars((string)$product['PhanLoai'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="storefront-product-category inline-flex items-center text-xs font-semibold text-indigo-200 mb-3"><?= htmlspecialchars((string)$product['PhanLoai'], ENT_QUOTES, 'UTF-8') ?></span>
                 <?php endif; ?>
                 <h1 class="text-2xl sm:text-3xl font-montserrat font-bold text-slate-100 mb-3"><?= htmlspecialchars((string)$product['TenSP'], ENT_QUOTES, 'UTF-8') ?></h1>
-            <?php
-                require_once 'model/m_comment.php';
-                $cm = new M_comment();
-                $avg = $cm->getAverageRating($product['MaSP']);
-            ?>
-            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-4 text-sm">
-                <span class="text-amber-300" aria-label="Đánh giá trung bình <?= number_format((float)($avg['avg'] ?? 0), 1) ?> trên 5">
-                    <i class="fa-solid fa-star" aria-hidden="true"></i>
-                    <strong><?= number_format((float)($avg['avg'] ?? 0), 1) ?> / 5</strong>
+            <a class="storefront-rating-link" href="#reviews" aria-label="Xem <?= $ratingCount ?> đánh giá, điểm trung bình <?= number_format($averageRating, 1) ?> trên 5">
+                <span class="storefront-rating-stars" aria-hidden="true">
+                    <?php for ($star = 1; $star <= 5; $star++): ?>
+                        <span class="<?= $star <= $roundedRating ? 'is-filled' : '' ?>">★</span>
+                    <?php endfor; ?>
                 </span>
-                <span class="text-slate-400">(<?= (int)($avg['count'] ?? 0) ?> đánh giá)</span>
-            </div>
-            <script>
-                (function(){
-                    // Star rating widget
-                    function initStars(containerSelector){
-                        document.querySelectorAll(containerSelector).forEach(function(container){
-                            var stars = container.querySelectorAll('.star');
-                            var inputId = container.getAttribute('data-target-input');
-                            var input = document.getElementById(inputId);
-                            var setRating = function(value){
-                                stars.forEach(function(s){
-                                    var v = parseInt(s.dataset.value);
-                                    var filled = v <= value;
-                                    s.classList.toggle('filled', filled);
-                                    s.innerText = filled ? '★' : '☆';
-                                });
-                                if (input) input.value = value || '';
-                            };
-                            stars.forEach(function(s){
-                                s.addEventListener('mouseenter', function(){ setRating(parseInt(s.dataset.value)); });
-                                s.addEventListener('click', function(){ setRating(parseInt(s.dataset.value)); });
-                            });
-                            container.addEventListener('mouseleave', function(){
-                                // preserve selected value
-                                var v = input ? parseInt(input.value||0) : 0;
-                                setRating(v);
-                            });
-                        });
-                    }
-                    document.addEventListener('DOMContentLoaded', function(){ initStars('.star-rating'); });
-                })();
-            </script>
+                <strong><?= $ratingCount > 0 ? number_format($averageRating, 1) . ' / 5' : 'Chưa có đánh giá' ?></strong>
+                <?php if ($ratingCount > 0): ?>
+                    <span class="storefront-rating-count"><?= $ratingCount ?> đánh giá</span>
+                <?php endif; ?>
+                <span class="storefront-rating-link-text">Xem đánh giá</span>
+            </a>
                 <p class="text-sm text-slate-400">
                     Mã sản phẩm: <span class="text-slate-200"><?= htmlspecialchars((string)$product['MaSP'], ENT_QUOTES, 'UTF-8') ?></span>
                     <?php if (!empty($product['NSX'])): ?>
                         <span class="mx-1 text-slate-600" aria-hidden="true">·</span>
-                        Năm sản xuất: <span class="text-slate-200"><?= htmlspecialchars((string)$product['NSX'], ENT_QUOTES, 'UTF-8') ?></span>
+                        Ngày sản xuất: <span class="text-slate-200"><?= htmlspecialchars((string)$product['NSX'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                    <?php if (!empty($product['BaoHanh'])): ?>
+                        <span class="mx-1 text-slate-600" aria-hidden="true">·</span>
+                        Bảo hành: <span class="text-slate-200"><?= htmlspecialchars((string)$product['BaoHanh'], ENT_QUOTES, 'UTF-8') ?></span>
                     <?php endif; ?>
                 </p>
                 <div class="mt-5 mb-5 p-4 sm:p-5 rounded-2xl bg-slate-950/30 border border-slate-600/30">
+                    <div class="text-xs uppercase tracking-wider text-slate-400">Giá bán</div>
                     <div class="text-3xl text-rose-300 font-bold"><?= number_format((float)$product['GiaTien'], 0, ',', '.') ?>đ</div>
                     <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300 mt-3">
                         <div>Đã bán: <span class="font-semibold text-slate-100"><?= (int)($product['Sold'] ?? 0) ?></span></div>
@@ -165,105 +179,249 @@
                 })();
             </script>
 
-            <hr class="my-6 border-slate-700/40">
-            <div class="mt-4">
-                <h4 class="text-lg font-semibold text-slate-100 mb-3">Đánh giá và bình luận</h4>
-                <?php if (isset($_SESSION['user_id'])):
-                    $hasComment = $cm->userHasComment($product['MaSP'], $_SESSION['user_id']);
-                ?>
-                    <?php if (!$hasComment): ?>
-                    <form method="post" action="controller/c_comment.php" class="mb-4" id="comment-form">
-                        <input type="hidden" name="action" value="add">
-                        <input type="hidden" name="MaSP" value="<?= htmlspecialchars($product['MaSP']) ?>">
-                        <div class="mb-2">
-                            <label class="block text-sm text-slate-300 mb-1">Đánh giá:</label>
-                            <div class="star-rating flex gap-1" data-target-input="rating-input">
-                                <button type="button" class="star text-2xl px-3 py-2 rounded-md touch-manage" data-value="1">☆</button>
-                                <button type="button" class="star text-2xl px-3 py-2 rounded-md touch-manage" data-value="2">☆</button>
-                                <button type="button" class="star text-2xl px-3 py-2 rounded-md touch-manage" data-value="3">☆</button>
-                                <button type="button" class="star text-2xl px-3 py-2 rounded-md touch-manage" data-value="4">☆</button>
-                                <button type="button" class="star text-2xl px-3 py-2 rounded-md touch-manage" data-value="5">☆</button>
-                            </div>
-                            <input type="hidden" name="Rating" id="rating-input" value="">
-                        </div>
-                        <div class="mb-2">
-                            <textarea name="Content" class="w-full rounded-lg bg-slate-900/40 px-3 py-2 text-slate-100 min-h-[80px]" placeholder="Viết bình luận..."></textarea>
-                        </div>
-                        <button class="px-4 py-2 rounded-lg bg-indigo-600 text-white w-full sm:w-auto">Gửi</button>
-                    </form>
-                    <?php else: ?>
-                        <p class="text-slate-300">Bạn đã gửi đánh giá/bình luận cho sản phẩm này. Nếu muốn chỉnh sửa, tìm bình luận của bạn bên dưới và chọn <strong>Sửa</strong>.</p>
-                    <?php endif; ?>
-                <?php else: ?>
-                    <p><a href="signIn.php" class="text-indigo-400">Đăng nhập</a> để đánh giá hoặc bình luận.</p>
-                <?php endif; ?>
+        </div>
+    </div>
+    </div>
 
-                <?php
-                    $comments = $cm->getCommentsByProduct($product['MaSP']);
-                    if ($comments && $comments->num_rows > 0):
-                        while ($c = $comments->fetch_assoc()):
-                            if ($c['Hidden']) {
-                                $isOwner = (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $c['MaTK']);
-                                $isAdmin = isset($_SESSION['levelID']) && $_SESSION['levelID'] == 1;
-                                if (!($isOwner || $isAdmin)) continue;
-                            }
-                ?>
-                    <?php $hiddenClass = (isset($c['Hidden']) && $c['Hidden']) ? 'opacity-60' : ''; ?>
-                    <div class="p-3 rounded-lg mb-3 bg-slate-900/30 <?= $hiddenClass ?>">
-                        <div class="flex flex-col sm:flex-row items-start gap-3">
-                            <?php $avatarSrc = !empty($c['Avatar']) ? $c['Avatar'] : 'media/image/avatars/default.png'; ?>
-                            <img src="<?= htmlspecialchars($avatarSrc) ?>" alt="avatar" class="w-12 h-12 rounded-full object-cover comment-avatar mb-2 sm:mb-0">
-                            <div class="flex-1">
-                                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center">
-                                    <div>
-                                        <strong class="text-slate-100"><?= htmlspecialchars($c['TenTK']) ?></strong>
-                                        <?php if (!empty($c['Rating'])): ?><span class="text-amber-400"> - <?= intval($c['Rating']) ?>★</span><?php endif; ?>
-                                        <div class="text-xs text-slate-400"><?= htmlspecialchars((string)$c['CreatedAt'], ENT_QUOTES, 'UTF-8') ?></div>
-                                    </div>
-                                    <div class="text-right mt-2 sm:mt-0">
-                                        <?php $isOwner = (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $c['MaTK']); $isAdmin = isset($_SESSION['levelID']) && $_SESSION['levelID'] == 1; ?>
-                                        <?php if ($isAdmin || $isOwner): ?>
-                                            <div class="comment-actions">
-                                                <a href="#" onclick="document.getElementById('edit-<?= $c['id'] ?>').style.display='block';return false;" class="inline-block text-sm text-indigo-400 mr-2">Sửa</a>
-                                                <a href="controller/c_comment.php?action=delete&id=<?= $c['id'] ?>&MaSP=<?= urlencode($product['MaSP']) ?>" onclick="return confirm('Xóa bình luận này?')" class="inline-block text-sm text-rose-400">Xóa</a>
+    <section id="reviews" class="storefront-reviews" aria-labelledby="reviews-title">
+        <div class="storefront-reviews-heading">
+            <div>
+                <p class="storefront-eyebrow">TRẢI NGHIỆM KHÁCH HÀNG</p>
+                <h2 id="reviews-title">Đánh giá sản phẩm</h2>
+                <p>Đánh giá thực tế giúp bạn chọn sản phẩm phù hợp hơn.</p>
+            </div>
+            <a class="storefront-review-cta" href="#write-review">
+                <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                Viết đánh giá
+            </a>
+        </div>
+
+        <div class="storefront-review-layout">
+            <aside class="storefront-rating-summary" aria-label="Tổng quan đánh giá">
+                <div class="storefront-rating-overview">
+                    <strong class="storefront-rating-average"><?= $ratingCount > 0 ? number_format($averageRating, 1) : '—' ?></strong>
+                    <span class="storefront-rating-out-of">/ 5</span>
+                </div>
+                <div class="storefront-rating-stars storefront-rating-stars-large" aria-label="Trung bình <?= number_format($averageRating, 1) ?> trên 5 sao">
+                    <?php for ($star = 1; $star <= 5; $star++): ?>
+                        <span class="<?= $star <= $roundedRating ? 'is-filled' : '' ?>" aria-hidden="true">★</span>
+                    <?php endfor; ?>
+                </div>
+                <p class="storefront-rating-total">Dựa trên <?= $ratingCount ?> đánh giá</p>
+
+                <div class="storefront-rating-breakdown" aria-label="Phân bố số sao">
+                    <?php for ($star = 5; $star >= 1; $star--):
+                        $starCount = $ratingDistribution[$star];
+                        $starPercent = $ratingCount > 0 ? (int)round(($starCount / $ratingCount) * 100) : 0;
+                    ?>
+                        <div class="storefront-rating-row">
+                            <span class="storefront-rating-label"><?= $star ?> <span aria-hidden="true">★</span></span>
+                            <span class="storefront-rating-track" role="progressbar" aria-label="<?= $star ?> sao" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= $starPercent ?>">
+                                <span style="width: <?= $starPercent ?>%"></span>
+                            </span>
+                            <span class="storefront-rating-row-count"><?= $starCount ?></span>
+                        </div>
+                    <?php endfor; ?>
+                </div>
+            </aside>
+
+            <div class="storefront-review-content">
+                <section id="write-review" class="storefront-review-form-card" aria-labelledby="write-review-title">
+                    <div class="storefront-review-form-heading">
+                        <div>
+                            <h3 id="write-review-title">Chia sẻ trải nghiệm của bạn</h3>
+                            <p>Đánh giá chỉ dành cho khách đã thanh toán hoặc nhận sản phẩm.</p>
+                        </div>
+                        <span class="storefront-review-form-icon" aria-hidden="true">
+                            <i class="fa-regular fa-star"></i>
+                        </span>
+                    </div>
+
+                    <?php if ($viewerId === null): ?>
+                        <div class="storefront-review-notice">
+                            <p>Đăng nhập để xem điều kiện và gửi đánh giá sản phẩm.</p>
+                            <a href="signIn.php" class="storefront-review-action">Đăng nhập</a>
+                        </div>
+                    <?php elseif (!$canReview): ?>
+                        <p class="storefront-review-notice" role="status">
+                            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                            Chỉ khách hàng đã thanh toán hoặc đã nhận sản phẩm này mới được đánh giá.
+                        </p>
+                    <?php elseif ($hasReview): ?>
+                        <p class="storefront-review-notice" role="status">
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            Bạn đã gửi đánh giá cho sản phẩm này.
+                            <?php if ($viewerReviewId !== null): ?>
+                                <a href="#review-<?= $viewerReviewId ?>">Xem đánh giá của bạn</a>
+                            <?php endif; ?>
+                        </p>
+                    <?php else: ?>
+                        <form method="post" action="controller/c_comment.php" class="storefront-review-form" id="comment-form">
+                            <input type="hidden" name="action" value="add">
+                            <input type="hidden" name="MaSP" value="<?= htmlspecialchars((string)$product['MaSP'], ENT_QUOTES, 'UTF-8') ?>">
+
+                            <fieldset class="storefront-rating-fieldset" data-rating-widget>
+                                <legend>Chọn số sao <span>(không bắt buộc)</span></legend>
+                                <div class="storefront-rating-options">
+                                    <?php for ($star = 1; $star <= 5; $star++): ?>
+                                        <input class="storefront-rating-input" type="radio" name="Rating" id="review-rating-<?= $star ?>" value="<?= $star ?>">
+                                        <label class="storefront-rating-option" for="review-rating-<?= $star ?>" data-value="<?= $star ?>">
+                                            <span aria-hidden="true">☆</span>
+                                            <span class="sr-only"><?= $star ?> sao</span>
+                                        </label>
+                                    <?php endfor; ?>
+                                </div>
+                                <p id="rating-selection" class="storefront-rating-selection" aria-live="polite">Chưa chọn số sao</p>
+                            </fieldset>
+
+                            <div class="storefront-review-field">
+                                <label for="review-content">Bình luận</label>
+                                <textarea id="review-content" name="Content" rows="4" maxlength="2000" placeholder="Điều gì bạn thích nhất ở sản phẩm này?"></textarea>
+                                <p class="storefront-review-hint">Chia sẻ ngắn gọn về chất lượng, trải nghiệm sử dụng hoặc điểm cần lưu ý.</p>
+                            </div>
+
+                            <button type="submit" class="storefront-review-submit">
+                                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+                                Gửi đánh giá
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </section>
+
+                <div id="review-list" class="storefront-review-list-heading">
+                    <div>
+                        <h3>Nhận xét từ khách hàng</h3>
+                        <p><?= count($reviews) ?> nhận xét · <?= $ratingCount ?> lượt chấm sao</p>
+                    </div>
+                </div>
+
+                <?php if ($reviews): ?>
+                    <div class="storefront-review-list">
+                        <?php foreach ($reviews as $review):
+                            $reviewRating = (int)($review['Rating'] ?? 0);
+                            $reviewTimestamp = strtotime((string)$review['CreatedAt']);
+                            $reviewDateTime = $reviewTimestamp !== false ? date(DATE_ATOM, $reviewTimestamp) : (string)$review['CreatedAt'];
+                            $reviewDateLabel = $reviewTimestamp !== false ? date('d/m/Y H:i', $reviewTimestamp) : (string)$review['CreatedAt'];
+                        ?>
+                            <article id="review-<?= (int)$review['id'] ?>" class="storefront-review-card <?= !empty($review['Hidden']) ? 'is-hidden' : '' ?>">
+                                <div class="storefront-review-avatar">
+                                    <?php if (!empty($review['Avatar'])): ?>
+                                        <img src="<?= htmlspecialchars((string)$review['Avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy">
+                                    <?php else: ?>
+                                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="storefront-review-body">
+                                    <div class="storefront-review-meta">
+                                        <div>
+                                            <div class="storefront-review-author">
+                                                <strong><?= htmlspecialchars((string)$review['TenTK'], ENT_QUOTES, 'UTF-8') ?></strong>
+                                                <?php if (!empty($review['Hidden'])): ?>
+                                                    <span class="storefront-review-hidden-label">Đang ẩn</span>
+                                                <?php endif; ?>
                                             </div>
+                                            <time class="storefront-review-date" datetime="<?= htmlspecialchars($reviewDateTime, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($reviewDateLabel, ENT_QUOTES, 'UTF-8') ?></time>
+                                        </div>
+                                        <?php if ($reviewRating > 0): ?>
+                                            <span class="storefront-review-score" aria-label="<?= $reviewRating ?> trên 5 sao">
+                                                <span aria-hidden="true">★</span> <?= $reviewRating ?>.0/5
+                                            </span>
+                                        <?php else: ?>
+                                            <span class="storefront-review-text-label">Bình luận</span>
                                         <?php endif; ?>
                                     </div>
-                                </div>
-                                <div class="mt-2 text-sm text-slate-200"><?= nl2br(htmlspecialchars($c['Content'])) ?></div>
 
-                                <div id="edit-<?= $c['id'] ?>" style="display:none;margin-top:8px;">
-                                    <form method="post" action="controller/c_comment.php" class="mt-3 space-y-2">
-                                        <input type="hidden" name="action" value="edit">
-                                        <input type="hidden" name="id" value="<?= $c['id'] ?>">
-                                        <input type="hidden" name="MaSP" value="<?= htmlspecialchars($product['MaSP']) ?>">
-                                        <div>
-                                            <select name="Rating" class="rounded-lg bg-slate-900/40 px-2 py-1 text-slate-100 w-full sm:w-auto">
-                                                <option value="">Không đánh giá</option>
-                                                <?php for ($r=5;$r>=1;$r--): ?>
-                                                    <option value="<?= $r ?>" <?= (isset($c['Rating']) && $c['Rating']==$r)?'selected':'' ?>><?= $r ?> sao</option>
-                                                <?php endfor; ?>
-                                            </select>
+                                    <?php if (trim((string)$review['Content']) !== ''): ?>
+                                        <p class="storefront-review-text"><?= nl2br(htmlspecialchars((string)$review['Content'], ENT_QUOTES, 'UTF-8')) ?></p>
+                                    <?php endif; ?>
+
+                                    <?php if ($review['isOwner'] || $viewerIsAdmin): ?>
+                                        <div class="storefront-review-actions">
+                                            <?php if ($review['canEdit']): ?>
+                                                <details class="storefront-review-edit">
+                                                    <summary>Chỉnh sửa</summary>
+                                                    <form method="post" action="controller/c_comment.php" class="storefront-edit-form">
+                                                        <input type="hidden" name="action" value="edit">
+                                                        <input type="hidden" name="id" value="<?= (int)$review['id'] ?>">
+                                                        <input type="hidden" name="MaSP" value="<?= htmlspecialchars((string)$product['MaSP'], ENT_QUOTES, 'UTF-8') ?>">
+                                                        <label for="edit-rating-<?= (int)$review['id'] ?>">Số sao</label>
+                                                        <select id="edit-rating-<?= (int)$review['id'] ?>" name="Rating">
+                                                            <option value="">Không chấm sao</option>
+                                                            <?php for ($star = 5; $star >= 1; $star--): ?>
+                                                                <option value="<?= $star ?>" <?= $reviewRating === $star ? 'selected' : '' ?>><?= $star ?> sao</option>
+                                                            <?php endfor; ?>
+                                                        </select>
+                                                        <label for="edit-content-<?= (int)$review['id'] ?>">Bình luận</label>
+                                                        <textarea id="edit-content-<?= (int)$review['id'] ?>" name="Content" rows="3"><?= htmlspecialchars((string)$review['Content'], ENT_QUOTES, 'UTF-8') ?></textarea>
+                                                        <button type="submit" class="storefront-review-action">Lưu thay đổi</button>
+                                                    </form>
+                                                </details>
+                                            <?php endif; ?>
+                                            <a class="storefront-review-delete" href="controller/c_comment.php?action=delete&id=<?= (int)$review['id'] ?>&amp;MaSP=<?= rawurlencode((string)$product['MaSP']) ?>" onclick="return confirm('Xóa đánh giá này?')">Xóa</a>
                                         </div>
-                                        <textarea name="Content" class="w-full rounded-lg bg-slate-900/40 px-3 py-2 text-slate-100 min-h-[80px]"><?= htmlspecialchars($c['Content']) ?></textarea>
-                                        <div class="flex flex-col sm:flex-row gap-2">
-                                            <button class="px-3 py-2 rounded bg-indigo-600 text-white w-full sm:w-auto" type="submit">Lưu</button>
-                                            <button class="px-3 py-2 rounded bg-slate-700 text-slate-200 w-full sm:w-auto" type="button" onclick="this.closest('#edit-<?= $c['id'] ?>').style.display='none'">Hủy</button>
-                                        </div>
-                                    </form>
+                                    <?php endif; ?>
                                 </div>
-                            </div>
-                        </div>
+                            </article>
+                        <?php endforeach; ?>
                     </div>
-                <?php
-                        endwhile;
-                    else:
-                ?>
-                    <p class="text-slate-400">Chưa có bình luận nào.</p>
+                <?php else: ?>
+                    <div class="storefront-review-empty">
+                        <span aria-hidden="true"><i class="fa-regular fa-comments"></i></span>
+                        <h4>Chưa có nhận xét nào</h4>
+                        <p>Hãy là người đầu tiên chia sẻ trải nghiệm về sản phẩm này.</p>
+                    </div>
                 <?php endif; ?>
             </div>
         </div>
-    </div>
+    </section>
 </main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var ratingWidget = document.querySelector('[data-rating-widget]');
+        if (!ratingWidget) return;
+
+        var inputs = ratingWidget.querySelectorAll('.storefront-rating-input');
+        var labels = ratingWidget.querySelectorAll('.storefront-rating-option');
+        var status = document.getElementById('rating-selection');
+
+        function selectedValue() {
+            var selected = ratingWidget.querySelector('.storefront-rating-input:checked');
+            return selected ? parseInt(selected.value, 10) : 0;
+        }
+
+        function paint(value) {
+            labels.forEach(function (label) {
+                var active = parseInt(label.dataset.value, 10) <= value;
+                label.classList.toggle('is-lit', active);
+                var star = label.querySelector('[aria-hidden="true"]');
+                if (star) star.textContent = active ? '★' : '☆';
+            });
+        }
+
+        inputs.forEach(function (input) {
+            input.addEventListener('change', function () {
+                paint(selectedValue());
+                if (status) status.textContent = 'Bạn đã chọn ' + input.value + ' sao';
+            });
+            input.addEventListener('focus', function () {
+                paint(parseInt(input.value, 10));
+            });
+        });
+
+        labels.forEach(function (label) {
+            label.addEventListener('mouseenter', function () {
+                paint(parseInt(label.dataset.value, 10));
+            });
+        });
+
+        ratingWidget.addEventListener('mouseleave', function () {
+            paint(selectedValue());
+        });
+        ratingWidget.addEventListener('focusout', function (event) {
+            if (!ratingWidget.contains(event.relatedTarget)) paint(selectedValue());
+        });
+    });
+</script>
 
 <?php include('template/footer.php') ?>

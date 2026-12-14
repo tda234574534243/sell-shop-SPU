@@ -22,7 +22,7 @@ $conn = $acc->getConnection();
 // Ensure Verified column exists
 $colCheck = $conn->query("SHOW COLUMNS FROM Account LIKE 'Verified'");
 if ($colCheck && $colCheck->num_rows == 0) {
-    $conn->query("ALTER TABLE account ADD COLUMN Verified tinyint(1) NOT NULL DEFAULT 0");
+    $conn->query("ALTER TABLE Account ADD COLUMN Verified tinyint(1) NOT NULL DEFAULT 0");
 }
 
 $stmt = $conn->prepare("UPDATE Account SET Verified = 1 WHERE Email = ?");

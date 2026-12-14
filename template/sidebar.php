@@ -186,6 +186,9 @@ if ((int)($_SESSION['levelID'] ?? 0) !== 1) {
                     <a href="./chatbot_settings.php"><i class="fa-solid fa-robot"></i><span class="ms-2">Cài đặt chatbot</span></a>
                 </li>
                 <li>
+                    <a href="./email_settings.php"><i class="fa-solid fa-envelope"></i><span class="ms-2">Cài đặt Gmail</span></a>
+                </li>
+                <li>
                     <a href="./pages.php"><i class="fa-solid fa-file-alt"></i><span class="ms-2">Quản lý trang</span></a>
                 </li>
                 <li>

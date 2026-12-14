@@ -577,7 +577,7 @@
         ]
     },
     "homepage": {
-        "current": 33,
+        "current": 37,
         "items": [
             {
                 "timestamp": "2026-03-31 04:24:54",
@@ -2209,6 +2209,243 @@
                     "updatedAt": "2026-12-14 05:34:54",
                     "layout": "sidebar-right"
                 }
+            },
+            {
+                "timestamp": "2026-12-14 07:56:49",
+                "action": "addBlockPattern",
+                "description": "Chèn bố cục mẫu",
+                "data": {
+                    "title": "Trang chủ",
+                    "slug": "homepage",
+                    "blocks": [
+                        {
+                            "id": "block-69c9f2e628052",
+                            "type": "banner",
+                            "order": 2,
+                            "section": "center",
+                            "data": {
+                                "title": "Banner",
+                                "subtitle": "",
+                                "buttonText": "Mua ngay",
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1796669767_53ede493.png"
+                            }
+                        },
+                        {
+                            "id": "block-69c9fd8086390",
+                            "type": "text",
+                            "section": "right",
+                            "order": 1,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1f7eedf1841",
+                            "type": "text",
+                            "section": "right",
+                            "order": 2,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1f7ff9bce31",
+                            "type": "html",
+                            "section": "center",
+                            "order": 3,
+                            "data": {
+                                "content": "<button id=\"runawayBtn\" style=\"position: absolute; padding: 10px 20px; font-size: 16px; cursor: pointer; transition: 0.2s;\">\n  Bấm vào tôi đi! 😜\n<\/button>\n\n<script>\n  const btn = document.getElementById('runawayBtn');\n  btn.addEventListener('mouseover', () => {\n    const x = Math.random() * (window.innerWidth - btn.offsetWidth);\n    const y = Math.random() * (window.innerHeight - btn.offsetHeight);\n    btn.style.left = `${x}px`;\n    btn.style.top = `${y}px`;\n  });\n<\/script>\n"
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa14177ee0",
+                            "type": "hero",
+                            "section": "center",
+                            "order": 4,
+                            "data": {
+                                "title": "Câu chuyện của chúng tôi",
+                                "subtitle": "Chia sẻ điều làm cửa hàng của bạn trở nên khác biệt.",
+                                "buttonText": "Khám phá",
+                                "buttonLink": "#",
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/Slider\/slider1_1.png"
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa14177ee4",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 5,
+                            "data": {
+                                "content": "<h2>Giá trị chúng tôi theo đuổi<\/h2><p>Chọn Chỉnh sửa để thay nội dung mẫu bằng câu chuyện của cửa hàng bạn.<\/p>"
+                            }
+                        }
+                    ],
+                    "status": "published",
+                    "updatedAt": "2026-12-14 07:56:49",
+                    "layout": "sidebar-right"
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:31:04",
+                "action": "deleteBlock",
+                "description": "Xóa block",
+                "data": {
+                    "title": "Trang chủ",
+                    "slug": "homepage",
+                    "blocks": [
+                        {
+                            "id": "block-69c9fd8086390",
+                            "type": "text",
+                            "section": "right",
+                            "order": 1,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1f7eedf1841",
+                            "type": "text",
+                            "section": "right",
+                            "order": 2,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1f7ff9bce31",
+                            "type": "html",
+                            "section": "center",
+                            "order": 3,
+                            "data": {
+                                "content": "<button id=\"runawayBtn\" style=\"position: absolute; padding: 10px 20px; font-size: 16px; cursor: pointer; transition: 0.2s;\">\n  Bấm vào tôi đi! 😜\n<\/button>\n\n<script>\n  const btn = document.getElementById('runawayBtn');\n  btn.addEventListener('mouseover', () => {\n    const x = Math.random() * (window.innerWidth - btn.offsetWidth);\n    const y = Math.random() * (window.innerHeight - btn.offsetHeight);\n    btn.style.left = `${x}px`;\n    btn.style.top = `${y}px`;\n  });\n<\/script>\n"
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa14177ee0",
+                            "type": "hero",
+                            "section": "center",
+                            "order": 4,
+                            "data": {
+                                "title": "Câu chuyện của chúng tôi",
+                                "subtitle": "Chia sẻ điều làm cửa hàng của bạn trở nên khác biệt.",
+                                "buttonText": "Khám phá",
+                                "buttonLink": "#",
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/Slider\/slider1_1.png"
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa14177ee4",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 5,
+                            "data": {
+                                "content": "<h2>Giá trị chúng tôi theo đuổi<\/h2><p>Chọn Chỉnh sửa để thay nội dung mẫu bằng câu chuyện của cửa hàng bạn.<\/p>"
+                            }
+                        }
+                    ],
+                    "status": "published",
+                    "updatedAt": "2026-12-14 08:31:04",
+                    "layout": "sidebar-right"
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:31:07",
+                "action": "deleteBlock",
+                "description": "Xóa block",
+                "data": {
+                    "title": "Trang chủ",
+                    "slug": "homepage",
+                    "blocks": [
+                        {
+                            "id": "block-69c9fd8086390",
+                            "type": "text",
+                            "section": "right",
+                            "order": 1,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1f7eedf1841",
+                            "type": "text",
+                            "section": "right",
+                            "order": 2,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa14177ee0",
+                            "type": "hero",
+                            "section": "center",
+                            "order": 4,
+                            "data": {
+                                "title": "Câu chuyện của chúng tôi",
+                                "subtitle": "Chia sẻ điều làm cửa hàng của bạn trở nên khác biệt.",
+                                "buttonText": "Khám phá",
+                                "buttonLink": "#",
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/Slider\/slider1_1.png"
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa14177ee4",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 5,
+                            "data": {
+                                "content": "<h2>Giá trị chúng tôi theo đuổi<\/h2><p>Chọn Chỉnh sửa để thay nội dung mẫu bằng câu chuyện của cửa hàng bạn.<\/p>"
+                            }
+                        }
+                    ],
+                    "status": "published",
+                    "updatedAt": "2026-12-14 08:31:07",
+                    "layout": "sidebar-right"
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:31:14",
+                "action": "deleteBlock",
+                "description": "Xóa block",
+                "data": {
+                    "title": "Trang chủ",
+                    "slug": "homepage",
+                    "blocks": [
+                        {
+                            "id": "block-69c9fd8086390",
+                            "type": "text",
+                            "section": "right",
+                            "order": 1,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1f7eedf1841",
+                            "type": "text",
+                            "section": "right",
+                            "order": 2,
+                            "data": {
+                                "content": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa14177ee0",
+                            "type": "hero",
+                            "section": "center",
+                            "order": 4,
+                            "data": {
+                                "title": "Câu chuyện của chúng tôi",
+                                "subtitle": "Chia sẻ điều làm cửa hàng của bạn trở nên khác biệt.",
+                                "buttonText": "Khám phá",
+                                "buttonLink": "#",
+                                "backgroundImage": "\/sell-shop-SPU\/media\/image\/Slider\/slider1_1.png"
+                            }
+                        }
+                    ],
+                    "status": "published",
+                    "updatedAt": "2026-12-14 08:31:14",
+                    "layout": "sidebar-right"
+                }
             }
         ]
     },
@@ -3776,7 +4013,7 @@
         ]
     },
     "blog": {
-        "current": 9,
+        "current": 14,
         "items": [
             {
                 "timestamp": "2026-05-09 17:05:21",
@@ -4103,6 +4340,236 @@
                                         "caption": ""
                                     }
                                 ]
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:29:35",
+                "action": "addBlock",
+                "description": "Thêm block vouchers",
+                "data": {
+                    "title": "blog",
+                    "slug": "blog",
+                    "status": "published",
+                    "createdAt": "2026-05-09 17:05:14",
+                    "updatedAt": "2026-12-14 08:29:35",
+                    "blocks": [
+                        {
+                            "id": "block-69ff06e148561",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 1,
+                            "data": {
+                                "content": "<ul><li><strong>Sản phẩm LAPTOP ASUS TUF đã được ra mắt<\/strong><\/li><\/ul>"
+                            }
+                        },
+                        {
+                            "id": "block-69ff0710c2ade",
+                            "type": "gallery",
+                            "section": "center",
+                            "order": 2,
+                            "data": {
+                                "columns": "1",
+                                "images": [
+                                    {
+                                        "url": "\/sell-shop-SPU\/media\/image\/uploads\/img_1778321175_fb2374af.jpg",
+                                        "caption": ""
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa8ef66a00",
+                            "type": "vouchers",
+                            "section": "left",
+                            "order": 1,
+                            "data": {
+                                "title": "Vouchers",
+                                "description": ""
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:29:35",
+                "action": "addBlock",
+                "description": "Thêm block vouchers",
+                "data": {
+                    "title": "blog",
+                    "slug": "blog",
+                    "status": "published",
+                    "createdAt": "2026-05-09 17:05:14",
+                    "updatedAt": "2026-12-14 08:29:35",
+                    "blocks": [
+                        {
+                            "id": "block-69ff06e148561",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 1,
+                            "data": {
+                                "content": "<ul><li><strong>Sản phẩm LAPTOP ASUS TUF đã được ra mắt<\/strong><\/li><\/ul>"
+                            }
+                        },
+                        {
+                            "id": "block-69ff0710c2ade",
+                            "type": "gallery",
+                            "section": "center",
+                            "order": 2,
+                            "data": {
+                                "columns": "1",
+                                "images": [
+                                    {
+                                        "url": "\/sell-shop-SPU\/media\/image\/uploads\/img_1778321175_fb2374af.jpg",
+                                        "caption": ""
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa8ef66a00",
+                            "type": "vouchers",
+                            "section": "left",
+                            "order": 1,
+                            "data": {
+                                "title": "Vouchers",
+                                "description": ""
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa8ef70db2",
+                            "type": "vouchers",
+                            "section": "left",
+                            "order": 2,
+                            "data": {
+                                "title": "Vouchers",
+                                "description": ""
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:29:40",
+                "action": "deleteBlock",
+                "description": "Xóa block",
+                "data": {
+                    "title": "blog",
+                    "slug": "blog",
+                    "status": "published",
+                    "createdAt": "2026-05-09 17:05:14",
+                    "updatedAt": "2026-12-14 08:29:40",
+                    "blocks": [
+                        {
+                            "id": "block-69ff06e148561",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 1,
+                            "data": {
+                                "content": "<ul><li><strong>Sản phẩm LAPTOP ASUS TUF đã được ra mắt<\/strong><\/li><\/ul>"
+                            }
+                        },
+                        {
+                            "id": "block-69ff0710c2ade",
+                            "type": "gallery",
+                            "section": "center",
+                            "order": 2,
+                            "data": {
+                                "columns": "1",
+                                "images": [
+                                    {
+                                        "url": "\/sell-shop-SPU\/media\/image\/uploads\/img_1778321175_fb2374af.jpg",
+                                        "caption": ""
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "block-6b1fa8ef66a00",
+                            "type": "vouchers",
+                            "section": "left",
+                            "order": 1,
+                            "data": {
+                                "title": "Vouchers",
+                                "description": ""
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:29:43",
+                "action": "deleteBlock",
+                "description": "Xóa block",
+                "data": {
+                    "title": "blog",
+                    "slug": "blog",
+                    "status": "published",
+                    "createdAt": "2026-05-09 17:05:14",
+                    "updatedAt": "2026-12-14 08:29:43",
+                    "blocks": [
+                        {
+                            "id": "block-69ff06e148561",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 1,
+                            "data": {
+                                "content": "<ul><li><strong>Sản phẩm LAPTOP ASUS TUF đã được ra mắt<\/strong><\/li><\/ul>"
+                            }
+                        },
+                        {
+                            "id": "block-69ff0710c2ade",
+                            "type": "gallery",
+                            "section": "center",
+                            "order": 2,
+                            "data": {
+                                "columns": "1",
+                                "images": [
+                                    {
+                                        "url": "\/sell-shop-SPU\/media\/image\/uploads\/img_1778321175_fb2374af.jpg",
+                                        "caption": ""
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "timestamp": "2026-12-14 08:29:48",
+                "action": "reorderBlocks",
+                "description": "Sắp xếp blocks",
+                "data": {
+                    "title": "blog",
+                    "slug": "blog",
+                    "status": "published",
+                    "createdAt": "2026-05-09 17:05:14",
+                    "updatedAt": "2026-12-14 08:29:48",
+                    "blocks": [
+                        {
+                            "id": "block-69ff0710c2ade",
+                            "type": "gallery",
+                            "section": "center",
+                            "order": 1,
+                            "data": {
+                                "columns": "1",
+                                "images": [
+                                    {
+                                        "url": "\/sell-shop-SPU\/media\/image\/uploads\/img_1778321175_fb2374af.jpg",
+                                        "caption": ""
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "id": "block-69ff06e148561",
+                            "type": "richtext",
+                            "section": "center",
+                            "order": 2,
+                            "data": {
+                                "content": "<ul><li><strong>Sản phẩm LAPTOP ASUS TUF đã được ra mắt<\/strong><\/li><\/ul>"
                             }
                         }
                     ]

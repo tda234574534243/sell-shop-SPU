@@ -20,6 +20,7 @@ Tài liệu này mô tả kiến trúc, lý thuyết, cách cài đặt và vậ
 - External services
   - VNPAY (thanh toán) — các file trong `vnpay_php/` xử lý redirect/notify.
   - Chatbot proxy (Node) — `chatbot/` (tùy chọn) để gọi model AI an toàn.
+  - Gmail SMTP — quản trị viên cấu hình Gmail App Password tại Admin → Cài đặt Gmail; thông tin bí mật lưu ngoài web root.
 
 Luồng đơn hàng ngắn gọn: Client → `controller/c_thanhToan.php` (tính toán server-side) → tạo hoá đơn vào DB → nếu trả VNPAY thì redirect/confirm.
 

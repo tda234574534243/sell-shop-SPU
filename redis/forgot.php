@@ -1,5 +1,12 @@
 <?php
 // Form to request OTP for password reset
+$errorMessages = [
+    'invalid' => 'Email không hợp lệ.',
+    'notfound' => 'Không tìm thấy tài khoản với email này.',
+    'store' => 'Không thể lưu mã OTP. Vui lòng thử lại sau.',
+    'send' => 'Không gửi được email OTP. Kiểm tra cấu hình Gmail App Password và thư mục Spam.'
+];
+$errorMessage = $errorMessages[$_GET['error'] ?? ''] ?? null;
 ?>
 <!doctype html>
 <html lang="vi">
@@ -29,6 +36,12 @@
             <h2 class="font-montserrat text-2xl font-bold bg-gradient-to-r from-indigo-400 to-rose-400 bg-clip-text text-transparent">Yêu cầu mã OTP</h2>
             <p class="text-slate-400 text-sm mt-1">Nhập email của bạn để nhận mã OTP đặt lại mật khẩu</p>
         </div>
+
+        <?php if ($errorMessage !== null): ?>
+            <div class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50 mb-4" role="alert">
+                <p class="text-rose-300 text-sm"><?= htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8') ?></p>
+            </div>
+        <?php endif; ?>
 
         <form method="POST" action="request_otp.php" class="space-y-4">
             <div>

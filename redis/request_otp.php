@@ -21,12 +21,25 @@ if (!$res || $res->num_rows == 0) {
 $otp = random_int(100000, 999999);
 $rh = new RedisHelper();
 $key = 'otp:' . md5(strtolower($email));
-$rh->set($key, (string)$otp, 60*10); // 10 minutes
+if (!$rh->set($key, (string)$otp, 60 * 10)) {
+    header('Location: forgot.php?error=store');
+    exit;
+}
 
-$eh = new EmailHelper('no-reply@yourdomain.local','Sup3rDup3r');
 $subject = 'Mã OTP đặt lại mật khẩu';
 $body = "<p>Mã OTP của bạn là: <strong>{$otp}</strong></p><p>Mã có hiệu lực trong 10 phút.</p>";
-@ $eh->send($email, $subject, $body);
+try {
+    $emailSent = (new EmailHelper())->send($email, $subject, $body);
+} catch (RuntimeException $e) {
+    error_log('OTP email send failed: ' . $e->getMessage());
+    $emailSent = false;
+}
+
+if (!$emailSent) {
+    $rh->del($key);
+    header('Location: forgot.php?error=send');
+    exit;
+}
 
 header('Location: reset_password.php?sent=1&email=' . urlencode($email));
 exit;

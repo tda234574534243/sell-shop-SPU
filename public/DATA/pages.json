@@ -5,18 +5,6 @@
             "slug": "homepage",
             "blocks": [
                 {
-                    "id": "block-69c9f2e628052",
-                    "type": "banner",
-                    "order": 2,
-                    "section": "center",
-                    "data": {
-                        "title": "Banner",
-                        "subtitle": "",
-                        "buttonText": "Mua ngay",
-                        "backgroundImage": "\/sell-shop-SPU\/media\/image\/uploads\/img_1796669767_53ede493.png"
-                    }
-                },
-                {
                     "id": "block-69c9fd8086390",
                     "type": "text",
                     "section": "right",
@@ -35,17 +23,21 @@
                     }
                 },
                 {
-                    "id": "block-6b1f7ff9bce31",
-                    "type": "html",
+                    "id": "block-6b1fa14177ee0",
+                    "type": "hero",
                     "section": "center",
-                    "order": 3,
+                    "order": 4,
                     "data": {
-                        "content": "<button id=\"runawayBtn\" style=\"position: absolute; padding: 10px 20px; font-size: 16px; cursor: pointer; transition: 0.2s;\">\n  Bấm vào tôi đi! 😜\n<\/button>\n\n<script>\n  const btn = document.getElementById('runawayBtn');\n  btn.addEventListener('mouseover', () => {\n    const x = Math.random() * (window.innerWidth - btn.offsetWidth);\n    const y = Math.random() * (window.innerHeight - btn.offsetHeight);\n    btn.style.left = `${x}px`;\n    btn.style.top = `${y}px`;\n  });\n<\/script>\n"
+                        "title": "Câu chuyện của chúng tôi",
+                        "subtitle": "Chia sẻ điều làm cửa hàng của bạn trở nên khác biệt.",
+                        "buttonText": "Khám phá",
+                        "buttonLink": "#",
+                        "backgroundImage": "\/sell-shop-SPU\/media\/image\/Slider\/slider1_1.png"
                     }
                 }
             ],
             "status": "published",
-            "updatedAt": "2026-12-14 05:34:54",
+            "updatedAt": "2026-12-14 08:31:14",
             "layout": "sidebar-right"
         },
         "contact": {
@@ -158,22 +150,13 @@
             "slug": "blog",
             "status": "published",
             "createdAt": "2026-05-09 17:05:14",
-            "updatedAt": "2026-05-10 15:09:39",
+            "updatedAt": "2026-12-14 08:29:48",
             "blocks": [
-                {
-                    "id": "block-69ff06e148561",
-                    "type": "richtext",
-                    "section": "center",
-                    "order": 1,
-                    "data": {
-                        "content": "<ul><li><strong>Sản phẩm LAPTOP ASUS TUF đã được ra mắt<\/strong><\/li><\/ul>"
-                    }
-                },
                 {
                     "id": "block-69ff0710c2ade",
                     "type": "gallery",
                     "section": "center",
-                    "order": 2,
+                    "order": 1,
                     "data": {
                         "columns": "1",
                         "images": [
@@ -182,6 +165,15 @@
                                 "caption": ""
                             }
                         ]
+                    }
+                },
+                {
+                    "id": "block-69ff06e148561",
+                    "type": "richtext",
+                    "section": "center",
+                    "order": 2,
+                    "data": {
+                        "content": "<ul><li><strong>Sản phẩm LAPTOP ASUS TUF đã được ra mắt<\/strong><\/li><\/ul>"
                     }
                 }
             ]

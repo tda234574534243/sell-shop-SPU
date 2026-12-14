@@ -19,9 +19,64 @@ class M_comment extends M_database {
         $this->excuteQuery();
     }
 
+    public function productExists($MaSP) {
+        $conn = $this->getConnection();
+        $stmt = $conn->prepare("SELECT 1 FROM Products WHERE MaSP = ? LIMIT 1");
+        if ($stmt === false) {
+            throw new RuntimeException('Không thể kiểm tra sản phẩm.');
+        }
+
+        $stmt->bind_param('s', $MaSP);
+        if (!$stmt->execute()) {
+            throw new RuntimeException('Không thể kiểm tra sản phẩm.');
+        }
+
+        $result = $stmt->get_result();
+        return $result && $result->num_rows > 0;
+    }
+
+    public function userCanReview($MaSP, $MaTK) {
+        $conn = $this->getConnection();
+        $statusColumn = $conn->query("SHOW COLUMNS FROM HoaDon LIKE 'Status'");
+        if ($statusColumn === false) {
+            throw new RuntimeException('Không thể xác minh quyền đánh giá sản phẩm.');
+        }
+        $paidOrderCondition = $statusColumn->num_rows > 0
+            ? "(hd.`Status` = 'Đã thanh toán' OR ls.State IN ('Đã giao', 'Đã giao hàng'))"
+            : "ls.State IN ('Đã giao', 'Đã giao hàng')";
+
+        $stmt = $conn->prepare("
+            SELECT 1
+            FROM LS_Mua ls
+            JOIN HoaDon hd ON hd.MaHD = ls.MaHD
+            WHERE ls.MaTK = ?
+              AND ls.MaSP = ?
+              AND $paidOrderCondition
+              AND ls.State NOT IN ('Đã hủy', 'Thanh toán thất bại')
+            LIMIT 1
+        ");
+        if ($stmt === false) {
+            throw new RuntimeException('Không thể xác minh quyền đánh giá sản phẩm.');
+        }
+
+        $userId = (int)$MaTK;
+        $stmt->bind_param('is', $userId, $MaSP);
+        if (!$stmt->execute()) {
+            throw new RuntimeException('Không thể xác minh quyền đánh giá sản phẩm.');
+        }
+
+        $result = $stmt->get_result();
+        return $result && $result->num_rows > 0;
+    }
+
     public function addComment($MaSP, $MaTK, $content, $rating = null) {
-        // Prevent duplicate comment/rating by the same user for the same product
-        if ($this->userHasComment($MaSP, $MaTK)) {
+        if (
+            !$this->productExists($MaSP)
+            || !$this->userCanReview($MaSP, $MaTK)
+            || $this->userHasComment($MaSP, $MaTK)
+            || (trim($content) === '' && $rating === null)
+            || ($rating !== null && ($rating < 1 || $rating > 5))
+        ) {
             return false;
         }
 
@@ -45,10 +100,21 @@ class M_comment extends M_database {
 
     public function getCommentsByProduct($MaSP) {
         $conn = $this->getConnection();
-        // include user's display name and avatar for UI
-        $stmt = $conn->prepare("SELECT c.*, a.TenTK, a.Avatar FROM Comments c JOIN Account a ON a.MaTK = c.MaTK WHERE c.MaSP = ? ORDER BY c.CreatedAt DESC");
+        $avatarColumn = $conn->query("SHOW COLUMNS FROM Account LIKE 'Avatar'");
+        $avatarField = $avatarColumn && $avatarColumn->num_rows > 0
+            ? 'a.Avatar'
+            : 'NULL AS Avatar';
+        $stmt = $conn->prepare("SELECT c.*, a.TenTK, $avatarField FROM Comments c JOIN Account a ON a.MaTK = c.MaTK WHERE c.MaSP = ? ORDER BY c.CreatedAt DESC");
+        if ($stmt === false) {
+            error_log('Unable to prepare product comments query: ' . $conn->error);
+            return false;
+        }
+
         $stmt->bind_param('s', $MaSP);
-        $stmt->execute();
+        if (!$stmt->execute()) {
+            error_log('Unable to load product comments: ' . $stmt->error);
+            return false;
+        }
         return $stmt->get_result();
     }
 
@@ -63,7 +129,7 @@ class M_comment extends M_database {
 
     public function getAverageRating($MaSP) {
         $conn = $this->getConnection();
-        $stmt = $conn->prepare("SELECT AVG(Rating) as avgR, COUNT(Rating) as cnt FROM Comments WHERE MaSP = ? AND Rating IS NOT NULL");
+        $stmt = $conn->prepare("SELECT AVG(Rating) as avgR, COUNT(Rating) as cnt FROM Comments WHERE MaSP = ? AND Hidden = 0 AND Rating BETWEEN 1 AND 5");
         $stmt->bind_param('s', $MaSP);
         $stmt->execute();
         $res = $stmt->get_result();

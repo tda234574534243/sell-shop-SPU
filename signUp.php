@@ -88,9 +88,13 @@
             <?php
             if (isset($_GET['error'])) {
                 if ($_GET['error'] == 'exists') {
-                    echo '<div class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50"><p class="text-rose-400 text-xs font-semibold">⚠️ Email hoặc số điện thoại đã tồn tại</p></div>';
+                    echo '<div class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50"><p class="text-rose-400 text-xs font-semibold">⚠️ Email hoặc số điện thoại đã tồn tại. Nếu tài khoản vừa được tạo nhưng chưa xác thực, hãy đăng nhập để gửi lại email xác thực.</p></div>';
                 } elseif ($_GET['error'] == 'passwordmismatch') {
                     echo '<div class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50"><p class="text-rose-400 text-xs font-semibold">⚠️ Mật khẩu không khớp</p></div>';
+                } elseif ($_GET['error'] == 'setup') {
+                    echo '<div class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50"><p class="text-rose-400 text-xs font-semibold">⚠️ Không thể khởi tạo xác thực tài khoản. Vui lòng thử lại hoặc liên hệ quản trị viên.</p></div>';
+                } elseif ($_GET['error'] == 'insertfail') {
+                    echo '<div class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50"><p class="text-rose-400 text-xs font-semibold">⚠️ Không thể hoàn tất đăng ký. Nếu tài khoản đã được tạo, hãy đăng nhập để gửi lại email xác thực.</p></div>';
                 }
             }
             if (isset($_GET['message']) && isset($_GET['status'])) {

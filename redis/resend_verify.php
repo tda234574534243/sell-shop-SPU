@@ -1,8 +1,30 @@
 <?php
 // Resend verification link for an email address
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once __DIR__ . '/redis_helper.php';
 require_once __DIR__ . '/email_helper.php';
 require_once __DIR__ . '/../model/m_account.php';
+
+function redirectFromResendVerification($message, $type, $email = null)
+{
+    $_SESSION['toast'] = [
+        'title' => $type === 'success' ? 'Thông báo' : 'Không gửi được email',
+        'message' => $message,
+        'type' => $type,
+        'duration' => 6000
+    ];
+
+    $target = '../signIn.php';
+    if (is_string($email) && $email !== '') {
+        $target .= '?unverified=1&email=' . urlencode($email);
+    }
+
+    header('Location: ' . $target);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $email = trim($_GET['email'] ?? '');
@@ -11,13 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    header('Location: ../signIn.php?message=' . urlencode('Email không hợp lệ') . '&status=error'); exit;
+    redirectFromResendVerification('Email không hợp lệ.', 'error');
 }
 
 $acc = new M_account();
 $res = $acc->findAccountByEmail($email);
 if (!$res || $res->num_rows == 0) {
-    header('Location: ../signIn.php?message=' . urlencode('Không tìm thấy tài khoản') . '&status=error'); exit;
+    redirectFromResendVerification('Không tìm thấy tài khoản với email này.', 'error');
 }
 
 $token = bin2hex(random_bytes(16));
@@ -30,11 +52,22 @@ $host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
 $basePath = dirname(dirname($_SERVER['SCRIPT_NAME']));
 $verifyUrl = $scheme . '://' . $host . rtrim($basePath, '/') . '/redis/verify.php?token=' . $token;
 
-$eh = new EmailHelper();
 $subject = 'Xác thực email của bạn';
 $body = "<p>Xin chào,</p><p>Vui lòng bấm vào liên kết sau để xác thực email của bạn:</p><p><a href=\"{$verifyUrl}\">Xác thực email</a></p><p>Liên kết có hiệu lực 24 giờ.</p>";
-@ $eh->send($email, $subject, $body);
+try {
+    $emailSent = (new EmailHelper())->send($email, $subject, $body);
+} catch (RuntimeException $e) {
+    error_log('Verification email resend failed: ' . $e->getMessage());
+    $emailSent = false;
+}
 
-header('Location: ../signIn.php?message=' . urlencode('Đã gửi lại email xác thực. Vui lòng kiểm tra hộp thư.') . '&status=success'); exit;
+if (!$emailSent) {
+    redirectFromResendVerification(
+        'Chưa gửi được email. Quản trị viên cần kiểm tra Gmail App Password trong phần cài đặt.',
+        'error',
+        $email
+    );
+}
 
+redirectFromResendVerification('Đã gửi lại email xác thực. Vui lòng kiểm tra hộp thư.', 'success', $email);
 ?>

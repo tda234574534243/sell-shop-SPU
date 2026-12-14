@@ -100,7 +100,7 @@
         #footer a:hover { color: #818cf8; }
     </style>
     <?php if ($isStorefrontPage): ?>
-        <link rel="stylesheet" href="/sell-shop-SPU/public/CSS/storefront.css?v=5">
+        <link rel="stylesheet" href="/sell-shop-SPU/public/CSS/storefront.css?v=6">
     <?php endif; ?>
     <?php
         // Track user activity on every page
