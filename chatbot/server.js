@@ -4,18 +4,14 @@ const cors = require('cors');
 const axios = require('axios');
 const dotenv = require('dotenv');
 const { GoogleGenAI } = require('@google/genai');
+const { getGeminiApiKey } = require('./secret_config');
+const { getGeminiModelName } = require('./model_config');
 
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 const PRODUCTS_API = process.env.PRODUCTS_API_URL || 'http://localhost/sell-shop-SPU/chatbot/get_products.php';
-const GEMINI_KEY = process.env.GEMINI_API_KEY;
-
-if (!GEMINI_KEY) {
-  console.warn('Warning: GEMINI_API_KEY not set. Set GEMINI_API_KEY in environment.');
-}
-
-const ai = new GoogleGenAI({ apiKey: GEMINI_KEY });
 
 const app = express();
 app.use(cors());
@@ -72,26 +68,42 @@ app.get('/', (req, res) => res.json({ status: 'ok' }));
 // Provide a REST-based fallback to list models using the public Generative Language API.
 // This attempts to call the provider's models list endpoint with an API key.
 app.get('/api/list-models', async (req, res) => {
-  if (!GEMINI_KEY) return res.status(400).json({ error: 'api_key_missing', message: 'Set GEMINI_API_KEY in environment or .env' });
+  let apiKey;
+  try {
+    apiKey = getGeminiApiKey();
+  } catch (error) {
+    console.error('Unable to read chatbot secret configuration.');
+    return res.status(500).json({ error: 'secret_config_unavailable', message: 'Chatbot secret configuration is unavailable.' });
+  }
+
+  if (!apiKey) {
+    return res.status(400).json({ error: 'api_key_missing', message: 'Configure a Gemini API key in admin settings or the Node.js environment.' });
+  }
+
   try {
     // Try v1 endpoint first, then v1beta
     const endpoints = [
-      `https://generativelanguage.googleapis.com/v1/models?key=${encodeURIComponent(GEMINI_KEY)}`,
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(GEMINI_KEY)}`
+      {
+        name: 'v1',
+        url: `https://generativelanguage.googleapis.com/v1/models?key=${encodeURIComponent(apiKey)}`
+      },
+      {
+        name: 'v1beta',
+        url: `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      }
     ];
-    for (const url of endpoints) {
+    for (const endpoint of endpoints) {
       try {
-        const r = await axios.get(url, { timeout: 5000 });
+        const r = await axios.get(endpoint.url, { timeout: 5000 });
         if (r && r.data) return res.json(r.data);
       } catch (e) {
-        // continue to next endpoint
-        console.warn('model-list attempt failed for', url, (e && e.response && e.response.status) || (e && e.message) || e);
+        console.warn('model-list attempt failed for', endpoint.name, (e && e.response && e.response.status) || 'request failed');
       }
     }
     return res.status(502).json({ error: 'could_not_list_models', message: 'All remote model-list endpoints failed. Check API key and network.' });
   } catch (e) {
-    console.error('list-models fallback error:', (e && e.message) || e);
-    return res.status(500).json({ error: 'internal_error', message: String((e && e.message) || e) });
+    console.error('list-models fallback failed.');
+    return res.status(500).json({ error: 'internal_error', message: 'Unable to list models.' });
   }
 });
 
@@ -99,6 +111,17 @@ app.post('/api/chat', async (req, res) => {
   try {
     const { message } = req.body;
     if (!message || message.trim().length === 0) return res.status(400).json({ error: 'message required' });
+
+    let apiKey;
+    try {
+      apiKey = getGeminiApiKey();
+    } catch (error) {
+      console.error('Unable to read chatbot secret configuration.');
+      return res.status(500).json({ error: 'secret_config_unavailable', message: 'Chatbot secret configuration is unavailable.' });
+    }
+    if (!apiKey) {
+      return res.status(503).json({ error: 'api_key_missing', message: 'Configure a Gemini API key in admin settings or the Node.js environment.' });
+    }
 
     // fetch product list from PHP endpoint
     let products = [];
@@ -121,9 +144,10 @@ app.post('/api/chat', async (req, res) => {
     const system = `You are a helpful product recommendation assistant. Use the provided product list to recommend suitable items based on the user's request. If available, include price, stock (SoLuong), manufacturer (NSX), and warranty (BaoHanh) in your reply when relevant. Reply concisely and include product names and reasons.`;
     const prompt = `SYSTEM:\n${system}\n\nPRODUCTS:\n${examples}\n\nUSER:\n${message}\n\nRESPONSE:`;
 
-    const modelName = process.env.GEMINI_MODEL || 'gemini-3.5-mini';
+    const modelName = getGeminiModelName();
 
     try {
+      const ai = new GoogleGenAI({ apiKey });
       const response = await ai.models.generateContent({ model: modelName, contents: prompt });
       const text = (response && response.text) || '';
 
@@ -139,15 +163,18 @@ app.post('/api/chat', async (req, res) => {
 
       return res.json({ reply: text });
     } catch (genErr) {
-      console.error('generateContent error:', (genErr && genErr.message) || genErr);
+      console.error('generateContent failed.');
       // Some SDKs return a descriptive message when the model is not found.
       if ((genErr && genErr.code === 404) || /not found/i.test(String((genErr && genErr.message) || genErr))) {
-        return res.status(400).json({ error: 'model_not_found', message: String((genErr && genErr.message) || genErr) });
+        return res.status(400).json({
+          error: 'model_not_found',
+          message: `Gemini model "${modelName}" was not found. Set GEMINI_MODEL to a model available to your API key.`
+        });
       }
-      return res.status(500).json({ error: 'generate_failed', message: String((genErr && genErr.message) || genErr) });
+      return res.status(500).json({ error: 'generate_failed', message: 'Unable to generate a reply.' });
     }
   } catch (err) {
-    console.error((err && err.message) || err);
+    console.error('Chat request failed.');
     res.status(500).json({ error: 'internal_error' });
   }
 });
@@ -170,8 +197,8 @@ app.get('/api/history', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
   // initialize mongo after server starts
   initMongo().catch(e => console.warn('initMongo failed:', (e && e.message) || e));
-  console.log(`Chatbot server listening on port ${PORT}`);
+  console.log(`Chatbot server listening on ${HOST}:${PORT}`);
 });

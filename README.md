@@ -56,7 +56,9 @@ Luồng đơn hàng ngắn gọn: Client → `controller/c_thanhToan.php` (tính
    - Không đưa mã merchant/secret thật vào Git. Dùng sandbox credentials và giữ `VNPAY_HASH_SECRET` trong cấu hình môi trường.
 
 5) (Tùy chọn) Chatbot proxy
-   - Nếu bạn muốn bật chatbot, vào folder `chatbot/`, chỉnh `.env` (set `GEMINI_API_KEY`, `GEMINI_MODEL`), chạy `npm install` rồi `node server.js`.
+   - Nếu bạn muốn bật chatbot, vào folder `chatbot/`, chỉnh `.env` (set `GEMINI_MODEL` và tùy chọn `GEMINI_API_KEY` dự phòng), chạy `npm install` rồi `node server.js`.
+   - Quản trị viên cấu hình URL `/api/chat`, `/api/history` và nhập/thay/xóa Gemini API key trong **Admin → Cài đặt chatbot**. Key được lưu ngoài thư mục web, không gửi xuống trình duyệt; dịch vụ Node.js đọc key đã lưu mà không cần khởi động lại.
+   - PHP và Node.js mặc định dùng chung tệp trong thư mục tạm hệ thống. Khi deploy, nên đặt cùng đường dẫn tuyệt đối `CHATBOT_SECRET_FILE` ở vị trí bền vững ngoài web root cho cả hai dịch vụ; giới hạn quyền đọc tệp/thư mục cho đúng tài khoản hoặc nhóm dịch vụ.
 
 6) Mở site
    - Truy cập `http://localhost/sell-shop-SPU/` trong trình duyệt.

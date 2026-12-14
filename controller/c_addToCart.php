@@ -16,7 +16,7 @@
   
     // sanitize MaSP to avoid injection in queries
     $maSP = mysqli_real_escape_string($db->conn, $maSP);
-    $db->setQuery("SELECT GiaTien FROM products WHERE MaSP = '$maSP'");
+    $db->setQuery("SELECT GiaTien FROM Products WHERE MaSP = '$maSP'");
     $result = $db->excuteQuery();
     $row = $result ? $result->fetch_assoc() : null;
 
@@ -26,7 +26,7 @@
 
     $gia = $row['GiaTien'];
 
-    $db->setQuery("SELECT * FROM cart WHERE MaTK = $maKH AND MaSP = '$maSP' AND State = 'chưa thanh toán'");
+    $db->setQuery("SELECT * FROM Cart WHERE MaTK = $maKH AND MaSP = '$maSP' AND State = 'chưa thanh toán'");
     $res = $db->excuteQuery();
 
     if ($res && $res->num_rows > 0) {

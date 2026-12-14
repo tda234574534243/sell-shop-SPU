@@ -10,7 +10,9 @@ if (!$user_id) {
     exit;
 }
 
-$nodeUrl = getenv('CHATBOT_API_URL') ?: 'http://localhost:3000/api/history';
+require_once __DIR__ . '/../helper/chatbot_settings.php';
+$settings = chatbot_load_settings();
+$nodeUrl = $settings['history_api_url'];
 $url = $nodeUrl . '?user_id=' . urlencode($user_id);
 
 $ch = curl_init($url);

@@ -12,12 +12,14 @@ $password = trim($_POST['password'] ?? '');
 
 // Kiểm tra đầu vào
 if (empty($email) || empty($password)) {
-    die('Vui lòng nhập đầy đủ thông tin.');
+    header('Location: ../signIn.php?error=missing');
+    exit;
 }
 
 // Kiểm tra định dạng email
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    die('Email không hợp lệ.');
+    header('Location: ../signIn.php?error=email');
+    exit;
 }
 
 $acc = new M_account();
@@ -42,14 +44,7 @@ if ($result && $result->num_rows > 0) {
 
     // Nếu cột Locked tồn tại và bằng 1 thì chặn đăng nhập
     if (isset($account['Locked']) && intval($account['Locked']) === 1) {
-        if (session_status() == PHP_SESSION_NONE) session_start();
-        $_SESSION['toast'] = [
-            'title' => 'Tài khoản bị khóa',
-            'message' => 'Tài khoản của bạn đã bị khóa, vui lòng liên hệ admin để được trợ giúp.',
-            'type' => 'error',
-            'duration' => 5000
-        ];
-        header('Location: ../signIn.php');
+        header('Location: ../signIn.php?error=locked');
         exit();
     }
 

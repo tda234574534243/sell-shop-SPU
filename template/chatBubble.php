@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../helper/chatbot_settings.php';
+$chatbotSettings = chatbot_load_settings();
+?>
 <?php /* Chat bubble UI using Tailwind CSS */ ?>
 <style>
     /* Expanded chat window styling */
@@ -29,7 +33,7 @@
 
 <div id="chatWindow" class="hidden fixed right-4 bottom-20 w-80 max-w-[calc(100vw-36px)] max-h-[70vh] z-50 rounded-xl shadow-2xl overflow-hidden font-sans bg-slate-900 text-slate-100" aria-hidden="true">
     <div id="chatHeader" class="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-indigo-700 to-indigo-600 text-white" style="touch-action:none; cursor:grab;">
-        <img src="/public/image/avatars/assistant.png" onerror="this.style.display='none'" class="w-9 h-9 rounded-md ring-1 ring-white/10 flex-shrink-0" alt="assistant">
+        <span class="w-9 h-9 rounded-md ring-1 ring-white/10 flex-shrink-0 bg-slate-800 flex items-center justify-center text-indigo-200" aria-hidden="true"><i class="fas fa-robot"></i></span>
         <div class="flex-1 min-w-0">
             <div class="truncate">
                 <div class="font-semibold text-sm leading-5 truncate">Trợ lý mua hàng</div>
@@ -61,7 +65,7 @@
 </div>
 
 <script>
-window.CHATBOT_API_URL = window.CHATBOT_API_URL || 'http://localhost:3000/api/chat';
+window.CHATBOT_API_URL = <?= json_encode($chatbotSettings['chat_api_url'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 window.CHATBOT_HISTORY_URL = window.CHATBOT_HISTORY_URL || '/sell-shop-SPU/chatbot/get_history.php';
 window.CURRENT_USER_ID = <?php echo isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : 0; ?>;
 

@@ -19,7 +19,7 @@ if ($maKH <= 0) {
 }
 
 // Get user info
-$db->setQuery("SELECT * FROM account WHERE MaTK = $maKH");
+$db->setQuery("SELECT * FROM Account WHERE MaTK = $maKH");
 $user = $db->excuteQuery()->fetch_assoc();
 
 if (!$user) {
@@ -35,8 +35,8 @@ if (!$user) {
 // Get cart items
 $db->setQuery("
     SELECT c.MaSP, c.SoLuong, c.GiaTien, c.NgayMua, c.State, p.TenSP, p.ImageSP
-    FROM cart c
-    JOIN products p ON c.MaSP = p.MaSP
+    FROM Cart c
+    JOIN Products p ON c.MaSP = p.MaSP
     WHERE c.MaTK = $maKH
 ");
 $orders = $db->excuteQuery();
@@ -80,7 +80,7 @@ if ($orders) {
 }
 
 // Get vouchers list
-$db->setQuery("SELECT * FROM vouchers");
+$db->setQuery("SELECT * FROM Vouchers");
 $list_voucher = $db->excuteQuery();
 $db->close();
 ?>

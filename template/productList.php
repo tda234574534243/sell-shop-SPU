@@ -1,7 +1,7 @@
 <?php
     $db = new M_database();
 
-   $db->setQuery("SELECT DISTINCT RIGHT(NSX, 4) as YearOnly FROM products ORDER BY YearOnly DESC");
+   $db->setQuery("SELECT DISTINCT RIGHT(NSX, 4) as YearOnly FROM Products ORDER BY YearOnly DESC");
     $resYear = $db->excuteQuery();
     $years = [];
     while ($row = $resYear->fetch_assoc()) {
@@ -9,7 +9,7 @@
     }
 
     // Lấy danh sách phân loại
-    $db->setQuery("SELECT DISTINCT PhanLoai FROM products");
+    $db->setQuery("SELECT DISTINCT PhanLoai FROM Products");
     $resCategory = $db->excuteQuery();
     $categories = [];
     while ($row = $resCategory->fetch_assoc()) {
@@ -27,7 +27,7 @@
     $query = is_string($rawQuery) ? trim($rawQuery) : '';
 
     // Xây dựng query động
-    $sql = "SELECT * FROM products WHERE 1=1";
+    $sql = "SELECT * FROM Products WHERE 1=1";
 
     // Lọc theo năm sản xuất
     if ($filterYear !== '' && preg_match('/^\d{4}$/', $filterYear)) {
@@ -61,7 +61,7 @@
 
     if ($useRating) {
         // select with subquery avg rating
-        $sql = str_replace("SELECT * FROM products", "SELECT p.*, COALESCE((SELECT AVG(Rating) FROM Comments WHERE MaSP = p.MaSP),0) as avgR FROM products p", $sql);
+        $sql = str_replace("SELECT * FROM Products", "SELECT p.*, COALESCE((SELECT AVG(Rating) FROM Comments WHERE MaSP = p.MaSP),0) as avgR FROM Products p", $sql);
     }
 
     // Build ORDER BY clause

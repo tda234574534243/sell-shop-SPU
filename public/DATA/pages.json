@@ -24,10 +24,28 @@
                     "data": {
                         "content": ""
                     }
+                },
+                {
+                    "id": "block-6b1f7eedf1841",
+                    "type": "text",
+                    "section": "right",
+                    "order": 2,
+                    "data": {
+                        "content": ""
+                    }
+                },
+                {
+                    "id": "block-6b1f7ff9bce31",
+                    "type": "html",
+                    "section": "center",
+                    "order": 3,
+                    "data": {
+                        "content": "<button id=\"runawayBtn\" style=\"position: absolute; padding: 10px 20px; font-size: 16px; cursor: pointer; transition: 0.2s;\">\n  Bấm vào tôi đi! 😜\n<\/button>\n\n<script>\n  const btn = document.getElementById('runawayBtn');\n  btn.addEventListener('mouseover', () => {\n    const x = Math.random() * (window.innerWidth - btn.offsetWidth);\n    const y = Math.random() * (window.innerHeight - btn.offsetHeight);\n    btn.style.left = `${x}px`;\n    btn.style.top = `${y}px`;\n  });\n<\/script>\n"
+                    }
                 }
             ],
             "status": "published",
-            "updatedAt": "2026-12-07 19:56:28",
+            "updatedAt": "2026-12-14 05:34:54",
             "layout": "sidebar-right"
         },
         "contact": {

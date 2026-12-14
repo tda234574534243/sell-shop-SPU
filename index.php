@@ -34,7 +34,7 @@
     $sideVouchers = $vm->getAll(5);
 
     // Lấy 3 sản phẩm ngẫu nhiên cho Sidebar Phải
-    $db->setQuery("SELECT * FROM products ORDER BY RAND() LIMIT 3");
+    $db->setQuery("SELECT * FROM Products ORDER BY RAND() LIMIT 3");
     $randomProducts = $db->excuteQuery();
 
     // Tính tổng số lượng trong giỏ hàng để cập nhật UI chính xác
@@ -116,7 +116,7 @@
                 <!-- Top Products -->
                 <?php if (empty($centerBlocks)): ?>
                     <?php
-                        $db->setQuery("SELECT * FROM products ORDER BY Sold DESC LIMIT 8");
+                        $db->setQuery("SELECT * FROM Products ORDER BY Sold DESC LIMIT 8");
                         $popular = $db->excuteQuery();
                     ?>
                     <div class="space-y-4">

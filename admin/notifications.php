@@ -1,6 +1,6 @@
 
-<?php include ('../template/toastMess.php') ?>
 <?php include "../template/sidebar.php"; ?>
+<?php include ('../template/toastMess.php') ?>
 <?php
     // ensure notifications loaded
     require_once '../model/m_notification.php';
@@ -10,7 +10,7 @@
     // load users for recipient selection
     require_once '../model/m_database.php';
     $db = new M_database();
-    $usersRes = $db->getConnection()->query("SELECT MaTK, TenTK, Email FROM account ORDER BY TenTK ASC");
+    $usersRes = $db->getConnection()->query("SELECT MaTK, TenTK, Email FROM Account ORDER BY TenTK ASC");
     $usersMap = [];
     if ($usersRes) {
         while ($u = $usersRes->fetch_assoc()) {

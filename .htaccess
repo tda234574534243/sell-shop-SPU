@@ -18,6 +18,19 @@ Options -Indexes
   </FilesMatch>
 </IfModule>
 
+# Keep the admin-managed chatbot API URLs private from direct HTTP requests.
+<IfModule mod_authz_core.c>
+  <FilesMatch "^chatbot_settings\.json$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^chatbot_settings\.json$">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
+
 # Block access to common sensitive filenames
 <FilesMatch "^(create_db\.sql|full_schema\.sql|create_wishlist_table\.sql|install\.bat)$">
   Require all denied

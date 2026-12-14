@@ -62,7 +62,7 @@ function renderFeaturedProductsBlock($data, $pageContext = []) {
     
     include_once __DIR__ . '/../model/m_database.php';
     $db = new M_database();
-    $db->setQuery("SELECT * FROM products ORDER BY Sold DESC LIMIT 8");
+    $db->setQuery("SELECT * FROM Products ORDER BY Sold DESC LIMIT 8");
     $products = $db->excuteQuery();
     
     $html = <<<HTML

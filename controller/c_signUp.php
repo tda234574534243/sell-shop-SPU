@@ -33,12 +33,12 @@ if ($acc->isUserExist($email, $sdt)) {
 if ($acc->insertAccount($tenTK, $email, $sdt, $diaChi, $password)) {
     // Ensure Verified column exists and mark this new account as unverified (0)
     $conn = $acc->getConnection();
-    $colCheck = $conn->query("SHOW COLUMNS FROM account LIKE 'Verified'");
+    $colCheck = $conn->query("SHOW COLUMNS FROM Account LIKE 'Verified'");
     if ($colCheck && $colCheck->num_rows == 0) {
         $conn->query("ALTER TABLE account ADD COLUMN Verified tinyint(1) NOT NULL DEFAULT 0");
     } else {
         // set explicitly to 0 for this email in case default isn't present
-        $stmtSet = $conn->prepare("UPDATE account SET Verified = 0 WHERE Email = ?");
+        $stmtSet = $conn->prepare("UPDATE Account SET Verified = 0 WHERE Email = ?");
         if ($stmtSet) { $stmtSet->bind_param('s', $email); $stmtSet->execute(); }
     }
     // create verification token and store in redis

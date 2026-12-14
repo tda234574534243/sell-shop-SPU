@@ -20,12 +20,12 @@ $acc = new M_account();
 $conn = $acc->getConnection();
 
 // Ensure Verified column exists
-$colCheck = $conn->query("SHOW COLUMNS FROM account LIKE 'Verified'");
+$colCheck = $conn->query("SHOW COLUMNS FROM Account LIKE 'Verified'");
 if ($colCheck && $colCheck->num_rows == 0) {
     $conn->query("ALTER TABLE account ADD COLUMN Verified tinyint(1) NOT NULL DEFAULT 0");
 }
 
-$stmt = $conn->prepare("UPDATE account SET Verified = 1 WHERE Email = ?");
+$stmt = $conn->prepare("UPDATE Account SET Verified = 1 WHERE Email = ?");
 $stmt->bind_param('s', $email);
 $stmt->execute();
 

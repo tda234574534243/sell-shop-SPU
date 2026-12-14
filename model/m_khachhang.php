@@ -141,7 +141,7 @@ class KhachHangModel extends M_database {
         $locked = intval($locked) ? 1 : 0;
         $conn = $this->getConnection();
         // Ensure Locked column exists
-        $colCheck = $conn->query("SHOW COLUMNS FROM account LIKE 'Locked'");
+        $colCheck = $conn->query("SHOW COLUMNS FROM Account LIKE 'Locked'");
         if ($colCheck && $colCheck->num_rows == 0) {
             $conn->query("ALTER TABLE account ADD COLUMN Locked tinyint(1) NOT NULL DEFAULT 0");
         }
@@ -158,7 +158,7 @@ class KhachHangModel extends M_database {
 
         // Nếu có Avatar cần đảm bảo cột tồn tại
         if (isset($data['Avatar'])) {
-            $colCheck = $conn->query("SHOW COLUMNS FROM account LIKE 'Avatar'");
+            $colCheck = $conn->query("SHOW COLUMNS FROM Account LIKE 'Avatar'");
             if ($colCheck && $colCheck->num_rows == 0) {
                 $conn->query("ALTER TABLE account ADD COLUMN Avatar varchar(255) NULL");
             }

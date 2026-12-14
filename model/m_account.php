@@ -5,7 +5,7 @@ class M_account extends M_database
     public function findAccount($email, $password)
     {
         $conn = $this->getConnection();
-        $stmt = $conn->prepare("SELECT * FROM account WHERE Email = ? AND Password = ?");
+        $stmt = $conn->prepare("SELECT * FROM Account WHERE Email = ? AND Password = ?");
         $stmt->bind_param("ss", $email, $password);
         $stmt->execute();
         return $stmt->get_result();
@@ -14,7 +14,7 @@ class M_account extends M_database
     public function findAccountByEmail($email)
     {
         $conn = $this->getConnection();
-        $stmt = $conn->prepare("SELECT * FROM account WHERE Email = ?");
+        $stmt = $conn->prepare("SELECT * FROM Account WHERE Email = ?");
         $stmt->bind_param("s", $email);
         $stmt->execute();
         return $stmt->get_result();
@@ -23,7 +23,7 @@ class M_account extends M_database
     public function getAccount($maTK)
     {
         $conn = $this->getConnection();
-        $stmt = $conn->prepare("SELECT * FROM account WHERE MaTK = ?");
+        $stmt = $conn->prepare("SELECT * FROM Account WHERE MaTK = ?");
         $stmt->bind_param("i", $maTK);
         $stmt->execute();
         return $stmt->get_result();
@@ -32,7 +32,7 @@ class M_account extends M_database
     public function isUserExist($email, $phone)
     {
         $conn = $this->getConnection();
-        $stmt = $conn->prepare("SELECT * FROM account WHERE Email = ? OR SDT = ?");
+        $stmt = $conn->prepare("SELECT * FROM Account WHERE Email = ? OR SDT = ?");
         $stmt->bind_param("ss", $email, $phone);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -46,7 +46,7 @@ class M_account extends M_database
 
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
-        $stmt = $conn->prepare("INSERT INTO account (TenTK, Email, SDT, DiaChi, Password, LevelID) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt = $conn->prepare("INSERT INTO Account (TenTK, Email, SDT, DiaChi, Password, LevelID) VALUES (?, ?, ?, ?, ?, ?)");
         $stmt->bind_param("sssssi", $tenTK, $email, $phone, $diaChi, $passwordHash, $level);
         return $stmt->execute();
     }
@@ -54,7 +54,7 @@ class M_account extends M_database
     public function updateAccount($maTK, $tenTK, $email, $phone, $diaChi)
     {
         $conn = $this->getConnection();
-        $stmt = $conn->prepare("UPDATE account SET TenTK = ?, Email = ?, SDT = ?, DiaChi = ? WHERE MaTK = ?");
+        $stmt = $conn->prepare("UPDATE Account SET TenTK = ?, Email = ?, SDT = ?, DiaChi = ? WHERE MaTK = ?");
         $stmt->bind_param("ssssi", $tenTK, $email, $phone, $diaChi, $maTK);
         return $stmt->execute();
     }
@@ -69,7 +69,7 @@ class M_account extends M_database
         $changePassword = false;
         if (!empty($newPassword)) {
             // kiểm tra current password
-            $stmt = $conn->prepare("SELECT Password FROM account WHERE MaTK = ?");
+            $stmt = $conn->prepare("SELECT Password FROM Account WHERE MaTK = ?");
             if (!$stmt) return false;
             $stmt->bind_param('i', $maTK);
             $stmt->execute();
@@ -105,13 +105,13 @@ class M_account extends M_database
         $types .= 'i';
         $values[] = $maTK;
 
-        $sql = "UPDATE account SET " . implode(', ', $setParts) . " WHERE MaTK = ?";
+        $sql = "UPDATE Account SET " . implode(', ', $setParts) . " WHERE MaTK = ?";
 
         // Nếu có trường Avatar mới và cột chưa tồn tại, cố gắng thêm cột
         if (array_key_exists('Avatar', $fields)) {
-            $colCheck = $conn->query("SHOW COLUMNS FROM account LIKE 'Avatar'");
+            $colCheck = $conn->query("SHOW COLUMNS FROM Account LIKE 'Avatar'");
             if ($colCheck && $colCheck->num_rows == 0) {
-                $conn->query("ALTER TABLE account ADD COLUMN Avatar varchar(255) NULL");
+                $conn->query("ALTER TABLE Account ADD COLUMN Avatar varchar(255) NULL");
             }
         }
 

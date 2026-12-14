@@ -6,8 +6,8 @@
         public function getCartItems($maTK)
         {
             $this->setQuery("SELECT c.MaSP, c.SoLuong, c.GiaTien, c.NgayMua, c.State, p.TenSP, p.ImageSP
-            FROM cart c
-            JOIN products p ON c.MaSP = p.MaSP
+            FROM Cart c
+            JOIN Products p ON c.MaSP = p.MaSP
             WHERE c.MaTK = ?");
             $stmt = $this->conn->prepare($this->query);
             $stmt->bind_param("i", $maTK);

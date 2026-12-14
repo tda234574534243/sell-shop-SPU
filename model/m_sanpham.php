@@ -22,7 +22,7 @@ class SanPhamModel extends M_database {
     }
 
     public function isProductExist($masp, $tensp) {
-        $stmt = $this->conn->prepare("SELECT * FROM products WHERE masp = ? OR tensp = ?");
+        $stmt = $this->conn->prepare("SELECT * FROM Products WHERE masp = ? OR tensp = ?");
         $stmt->bind_param("ss", $masp, $tensp);
         $stmt->execute();
         $result = $stmt->get_result();

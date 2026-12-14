@@ -8,7 +8,7 @@
     $db = new M_database();
     $conn = $db->getConnection();
     $product = null;
-    if ($stmt = $conn->prepare("SELECT * FROM products WHERE MaSP = ?")) {
+    if ($stmt = $conn->prepare("SELECT * FROM Products WHERE MaSP = ?")) {
         $stmt->bind_param('s', $id);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -17,7 +17,7 @@
     } else {
         // fallback to safe escaped query if prepare fails
         $safeId = $db->real_escape_string($id);
-        $db->setQuery("SELECT * FROM products WHERE MaSP = '$safeId'");
+        $db->setQuery("SELECT * FROM Products WHERE MaSP = '$safeId'");
         $result = $db->excuteQuery();
         $product = $result ? $result->fetch_assoc() : null;
     }

@@ -52,7 +52,7 @@
         <div class="storefront-nav-inner flex justify-between items-center h-20">
             <!-- Logo & Brand -->
             <div class="storefront-brand flex items-center gap-3">
-                <img src="/sell-shop-SPU/media/image/other/logo.png" alt="Sup3rDup3r" class="h-10 w-auto" onerror="this.style.display='none'">
+                <span class="h-10 w-10 rounded-xl glass-effect flex items-center justify-center text-indigo-300" aria-hidden="true"><i class="fas fa-microchip"></i></span>
                 <a href="index.php" class="font-montserrat text-2xl font-bold bg-gradient-to-r from-indigo-400 to-rose-400 bg-clip-text text-transparent hover:opacity-80 transition">Sup3rDup3r</a>
             </div>
 

@@ -61,10 +61,10 @@
 
         public function getByUser($maTK) {
             $this->ensureTableExists();
-            $this->setQuery("SELECT w.MaSP, p.TenSP, p.ImageSP, p.GiaTien FROM Wishlist w JOIN products p ON w.MaSP = p.MaSP WHERE w.MaTK = ? ORDER BY w.CreatedAt DESC");
+            $this->setQuery("SELECT w.MaSP, p.TenSP, p.ImageSP, p.GiaTien FROM Wishlist w JOIN Products p ON w.MaSP = p.MaSP WHERE w.MaTK = ? ORDER BY w.CreatedAt DESC");
             $stmt = $this->conn->prepare($this->query);
             if (!$stmt) {
-                $this->setQuery("SELECT w.MaSP, p.TenSP, p.ImageSP, p.GiaTien FROM Wishlist w JOIN products p ON w.MaSP = p.MaSP WHERE w.MaTK = " . (int)$maTK . " ORDER BY w.CreatedAt DESC");
+                $this->setQuery("SELECT w.MaSP, p.TenSP, p.ImageSP, p.GiaTien FROM Wishlist w JOIN Products p ON w.MaSP = p.MaSP WHERE w.MaTK = " . (int)$maTK . " ORDER BY w.CreatedAt DESC");
                 return $this->excuteQuery();
             }
             $stmt->bind_param("i", $maTK);

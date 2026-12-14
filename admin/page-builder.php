@@ -1,5 +1,5 @@
-<?php include ('../template/toastMess.php') ?>
 <?php include "../template/sidebar.php"; ?>
+<?php include ('../template/toastMess.php') ?>
 <?php
     require_once '../model/m_pagebuilder.php';
     require_once '../helper/block_renderer.php';

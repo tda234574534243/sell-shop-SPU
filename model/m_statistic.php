@@ -199,7 +199,7 @@ class M_statistic extends M_database {
     public function getTotalCustomers() {
         // Đếm tổng tài khoản người dùng trong bảng `account`.
         // Sửa tên bảng/cột cho phù hợp với schema hiện tại (LevelID là cột quyền)
-        $this->setQuery("SELECT COUNT(*) as total FROM account WHERE LevelID != 1");
+        $this->setQuery("SELECT COUNT(*) as total FROM Account WHERE LevelID != 1");
         $result = $this->excuteQuery();
         if ($result && $result->num_rows > 0) {
             $row = $result->fetch_assoc();

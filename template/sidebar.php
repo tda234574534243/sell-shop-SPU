@@ -1,3 +1,13 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if ((int)($_SESSION['levelID'] ?? 0) !== 1) {
+    http_response_code(403);
+    exit('Bạn không có quyền truy cập trang này.');
+}
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -168,6 +178,9 @@
                 </li>
                 <li>
                     <a href="./shipping_settings.php"><i class="fa-solid fa-truck"></i><span class="ms-2">Cài đặt vận chuyển</span></a>
+                </li>
+                <li>
+                    <a href="./chatbot_settings.php"><i class="fa-solid fa-robot"></i><span class="ms-2">Cài đặt chatbot</span></a>
                 </li>
                 <li>
                     <a href="./pages.php"><i class="fa-solid fa-file-alt"></i><span class="ms-2">Quản lý trang</span></a>

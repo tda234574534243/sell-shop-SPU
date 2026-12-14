@@ -38,7 +38,7 @@ if (session_status() == PHP_SESSION_NONE) session_start();
                 <label class="block text-slate-300 text-sm font-semibold mb-2">Email</label>
                 <div class="flex items-center">
                     <i class="fas fa-envelope text-indigo-400 mr-3 text-sm"></i>
-                    <input type="email" name="email" placeholder="your@email.com" required class="input-glass flex-1 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+                    <input type="email" name="email" placeholder="your@email.com" required autocomplete="username" autocapitalize="none" spellcheck="false" class="input-glass flex-1 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition" pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}">
                 </div>
             </div>
 
@@ -52,9 +52,18 @@ if (session_status() == PHP_SESSION_NONE) session_start();
             </div>
 
             <!-- Error Message -->
-            <?php if (isset($_GET['error']) && $_GET['error'] == 'invalid'): ?>
+            <?php
+                $loginErrors = [
+                    'invalid' => 'Đăng nhập thất bại. Kiểm tra lại email/mật khẩu.',
+                    'email' => 'Email không hợp lệ. Vui lòng kiểm tra lại.',
+                    'missing' => 'Vui lòng nhập email và mật khẩu.',
+                    'locked' => 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.'
+                ];
+                $loginError = $loginErrors[$_GET['error'] ?? ''] ?? null;
+            ?>
+            <?php if ($loginError !== null): ?>
                 <div class="p-3 rounded-lg bg-rose-500/20 border border-rose-500/50">
-                    <p class="text-rose-400 text-sm font-semibold">❌ Đăng nhập thất bại. Kiểm tra lại email/mật khẩu.</p>
+                    <p class="text-rose-400 text-sm font-semibold">❌ <?= htmlspecialchars($loginError, ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
             <?php endif; ?>
 

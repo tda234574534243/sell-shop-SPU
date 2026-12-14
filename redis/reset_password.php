@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $acc = new M_account();
             $conn = $acc->getConnection();
             $hash = password_hash($new, PASSWORD_DEFAULT);
-            $stmt = $conn->prepare("UPDATE account SET Password = ? WHERE Email = ?");
+            $stmt = $conn->prepare("UPDATE Account SET Password = ? WHERE Email = ?");
             $stmt->bind_param('ss', $hash, $email);
             if ($stmt->execute()) {
                 $rh->del($key);
