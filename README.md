@@ -96,6 +96,13 @@ node server.js
 - Có một số file test trong `tests/` (ví dụ `test_wishlist_model_only.php`) — dùng để kiểm tra model wishlist độc lập.
 - Logs DB được ghi trong `logs/` — kiểm tra khi gặp lỗi SQL.
 
+## CI/CD
+- GitHub Actions chạy khi push lên `main`, mở pull request hoặc chạy thủ công. CI lint toàn bộ PHP, chạy unit/API tests của chatbot và kiểm thử secret, voucher, wishlist, VNPay trên MySQL service dùng riêng cho workflow.
+- Chạy chatbot tests tại máy local: `cd chatbot` rồi `npm test`.
+- Chạy PHP tests cần MySQL cục bộ với database `salespage` đã nạp `install/full_schema.sql`; có thể đặt `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` để chọn database test. Không chạy các test database vào database production.
+- Job deploy Railway chỉ chạy sau khi CI pass trên nhánh `main`. Để bật, thêm GitHub secret `RAILWAY_TOKEN` và repository variables `RAILWAY_PROJECT_ID`, `RAILWAY_ENVIRONMENT_ID`, `RAILWAY_PHP_SERVICE_ID`; đặt thêm `RAILWAY_CHATBOT_SERVICE_ID` nếu muốn deploy chatbot. Tạo sẵn services/database và cấu hình `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` cho PHP; đặt `RAILPACK_PHP_EXTENSIONS` gồm `mysqli`, `curl`, `openssl`, `mbstring`. Cấu hình `PRODUCTS_API_URL` và `CHATBOT_SECRET_FILE` cho Node, cùng các secret file Gmail/VNPay/chatbot trên persistent storage. Nếu chưa cấu hình Railway, deploy được skip; CI vẫn chạy bình thường.
+- Deploy không tự áp dụng database migration hoặc gửi email/thanh toán thật. Sao lưu database trước khi thay đổi schema trên môi trường production.
+
 ---
 
 

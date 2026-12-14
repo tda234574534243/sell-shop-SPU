@@ -26,12 +26,12 @@ CREATE TABLE IF NOT EXISTS `Account` (
 -- Products table (add Sold column used by application)
 CREATE TABLE IF NOT EXISTS `Products` (
   `MaSP` VARCHAR(6) PRIMARY KEY,
-  `TenSP` VARCHAR(50) UNIQUE NOT NULL,
+  `TenSP` VARCHAR(150) UNIQUE NOT NULL,
   `NSX` VARCHAR(15) NOT NULL,
   `PhanLoai` VARCHAR(100) NOT NULL,
   `SoLuong` INT NOT NULL,
   `GiaTien` FLOAT NOT NULL,
-  `MoTa` VARCHAR(100) NOT NULL,
+  `MoTa` VARCHAR(255) NOT NULL,
   `BaoHanh` VARCHAR(100) NOT NULL,
   `ImageSP` VARCHAR(100) NOT NULL,
   `TagName` VARCHAR(100) NOT NULL,
@@ -106,11 +106,7 @@ CREATE TABLE IF NOT EXISTS `Notifications` (
 
 SET FOREIGN_KEY_CHECKS=1;
 
--- Safety: ensure compatibility with existing installs
-ALTER TABLE `Account` ADD COLUMN IF NOT EXISTS `MaLV` INT(1) NOT NULL DEFAULT 0;
-ALTER TABLE `Products` ADD COLUMN IF NOT EXISTS `Sold` INT NOT NULL DEFAULT 0;
-ALTER TABLE `HoaDon` ADD COLUMN IF NOT EXISTS `Status` VARCHAR(50) NOT NULL DEFAULT 'Chờ thanh toán';
-ALTER TABLE `Notifications` ADD COLUMN IF NOT EXISTS `RecipientUserId` INT NOT NULL DEFAULT 0;
+-- The CREATE TABLE statements above include columns needed by current installs.
 
 -- Insert data
 INSERT INTO `Account` (LevelID, TenTK, Password, Email, SDT, DiaChi, MaLV) VALUES (1, 'Admin', '$2y$10$ALfU4BF6WTkY.Tt1RZ6ZzOyLO1CXUDhMN1sni3.cxY89EgwceJqCm', 'admin@web.com', '0000000000', 'System', 1);

@@ -1,28 +1,36 @@
 <?php
-// tests/test_wishlist_model_only.php
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', '1');
 chdir(__DIR__ . '/..');
 
-if (session_status() == PHP_SESSION_NONE) session_start();
-$_SESSION['user_id'] = 1;
+require_once 'model/m_wishlist.php';
 
-include_once 'model/m_wishlist.php';
-$mw = new M_wishlist();
-$product = 'TEST01';
+function assertWishlist($label, $condition)
+{
+    if (!$condition) {
+        throw new RuntimeException($label);
+    }
+    echo "[PASS] $label\n";
+}
 
-echo "Adding product $product for user " . $_SESSION['user_id'] . "\n";
-$added = $mw->add($_SESSION['user_id'], $product);
-var_export($added);
-echo "\nIs favorited? "; var_export($mw->isFavorited($_SESSION['user_id'], $product));
-echo "\nCount: "; var_export($mw->countByUser($_SESSION['user_id']));
+$model = new M_wishlist();
+$conn = $model->getConnection();
+$accountId = 1;
+$productId = strtoupper(substr(bin2hex(random_bytes(4)), 0, 6));
+$baselineCount = null;
 
-echo "\nRemoving...\n";
-$removed = $mw->remove($_SESSION['user_id'], $product);
-var_export($removed);
+try {
+    $baselineCount = $model->countByUser($accountId);
 
-echo "\nFinal count: "; var_export($mw->countByUser($_SESSION['user_id']));
-
-file_put_contents('logs/test_wishlist_model_only.txt', ob_get_contents() ?: "");
-
-echo "\nDone.\n";
+    assertWishlist('first add creates a favorite', $model->add($accountId, $productId));
+    assertWishlist('duplicate add is ignored', !$model->add($accountId, $productId));
+    assertWishlist('favorite lookup finds the product', $model->isFavorited($accountId, $productId));
+    assertWishlist('favorite count increments', $model->countByUser($accountId) === $baselineCount + 1);
+    assertWishlist('remove deletes the favorite', $model->remove($accountId, $productId));
+    assertWishlist('removing a missing favorite returns false', !$model->remove($accountId, $productId));
+    assertWishlist('favorite lookup returns false after removal', !$model->isFavorited($accountId, $productId));
+    assertWishlist('favorite count returns to baseline', $model->countByUser($accountId) === $baselineCount);
+} finally {
+    $model->remove($accountId, $productId);
+    $conn->close();
+}

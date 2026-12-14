@@ -7,39 +7,15 @@ require_once 'model/m_voucher.php';
 
 $model = new M_voucher();
 $conn = $model->getConnection();
-$prefix = 'TEST_VOUCHER_' . time() . '_';
+$prefix = 'TEST_VOUCHER_' . bin2hex(random_bytes(6)) . '_';
 $codes = [
     'valid' => $prefix . 'VALID',
     'expired' => $prefix . 'EXPIRED',
     'future' => $prefix . 'FUTURE',
-    'exhausted' => $prefix . 'EXHAUSTED'
+    'exhausted' => $prefix . 'EXHAUSTED',
+    'unlimited' => $prefix . 'UNLIMITED',
+    'missing' => $prefix . 'MISSING'
 ];
-
-$conn->begin_transaction();
-foreach ($codes as $type => $code) {
-    $discount = 10;
-    $validFrom = null;
-    $validTo = null;
-    $quantity = 2;
-
-    if ($type === 'expired') {
-        $validTo = '2020-01-01';
-    } elseif ($type === 'future') {
-        $validFrom = '2099-01-01';
-    } elseif ($type === 'exhausted') {
-        $quantity = 0;
-    }
-
-    $stmt = $conn->prepare(
-        "INSERT INTO Vouchers (Code, DiscountPercent, ValidFrom, ValidTo, Quantity)
-         VALUES (?, ?, ?, ?, ?)"
-    );
-    $stmt->bind_param('sissi', $code, $discount, $validFrom, $validTo, $quantity);
-    $stmt->execute();
-}
-$conn->commit();
-
-$failures = 0;
 
 function checkVoucherTest($label, $condition, &$failures) {
     if ($condition) {
@@ -50,33 +26,72 @@ function checkVoucherTest($label, $condition, &$failures) {
     }
 }
 
-$expired = $model->validateCode($codes['expired']);
-checkVoucherTest('expired voucher is rejected', !$expired['valid'] && $expired['reason'] === 'expired', $failures);
+$failures = 0;
+try {
+    $conn->begin_transaction();
+    foreach ($codes as $type => $code) {
+        if ($type === 'missing') {
+            continue;
+        }
 
-$future = $model->validateCode($codes['future']);
-checkVoucherTest('future voucher is rejected', !$future['valid'] && $future['reason'] === 'not_started', $failures);
+        $discount = 10;
+        $validFrom = null;
+        $validTo = null;
+        $quantity = 2;
 
-$exhausted = $model->validateCode($codes['exhausted']);
-checkVoucherTest('zero quantity voucher is rejected', !$exhausted['valid'] && $exhausted['reason'] === 'exhausted', $failures);
+        if ($type === 'expired') {
+            $validTo = '2020-01-01';
+        } elseif ($type === 'future') {
+            $validFrom = '2099-01-01';
+        } elseif ($type === 'exhausted') {
+            $quantity = 0;
+        } elseif ($type === 'unlimited') {
+            $quantity = null;
+        }
 
-$valid = $model->validateCode($codes['valid']);
-checkVoucherTest('valid voucher passes validation', $valid['valid'], $failures);
+        $stmt = $conn->prepare(
+            "INSERT INTO Vouchers (Code, DiscountPercent, ValidFrom, ValidTo, Quantity)
+             VALUES (?, ?, ?, ?, ?)"
+        );
+        $stmt->bind_param('sissi', $code, $discount, $validFrom, $validTo, $quantity);
+        $stmt->execute();
+    }
 
-$consumed = $model->consumeCode($codes['valid']);
-checkVoucherTest('valid voucher is consumed once', $consumed['valid'], $failures);
+    $expired = $model->validateCode($codes['expired']);
+    checkVoucherTest('expired voucher is rejected', !$expired['valid'] && $expired['reason'] === 'expired', $failures);
 
-$stmt = $conn->prepare("SELECT Quantity FROM Vouchers WHERE Code = ?");
-$stmt->bind_param('s', $codes['valid']);
-$stmt->execute();
-$row = $stmt->get_result()->fetch_assoc();
-checkVoucherTest('quantity decreases from 2 to 1', intval($row['Quantity']) === 1, $failures);
+    $future = $model->validateCode($codes['future']);
+    checkVoucherTest('future voucher is rejected', !$future['valid'] && $future['reason'] === 'not_started', $failures);
 
-$stmt = $conn->prepare("DELETE FROM Vouchers WHERE Code LIKE ?");
-$like = $prefix . '%';
-$stmt->bind_param('s', $like);
-$stmt->execute();
+    $exhausted = $model->validateCode($codes['exhausted']);
+    checkVoucherTest('zero quantity voucher is rejected', !$exhausted['valid'] && $exhausted['reason'] === 'exhausted', $failures);
 
-$model->close();
+    $missing = $model->validateCode($codes['missing']);
+    checkVoucherTest('unknown voucher is rejected', !$missing['valid'] && $missing['reason'] === 'not_found', $failures);
+
+    $valid = $model->validateCode($codes['valid']);
+    checkVoucherTest('valid voucher passes validation', $valid['valid'], $failures);
+
+    $consumed = $model->consumeCode($codes['valid']);
+    checkVoucherTest('valid voucher can be consumed', $consumed['valid'], $failures);
+
+    $stmt = $conn->prepare("SELECT Quantity FROM Vouchers WHERE Code = ?");
+    $stmt->bind_param('s', $codes['valid']);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    checkVoucherTest('consuming voucher decrements quantity', intval($row['Quantity']) === 1, $failures);
+
+    $unlimited = $model->consumeCode($codes['unlimited']);
+    checkVoucherTest('unlimited voucher can be consumed', $unlimited['valid'], $failures);
+    $stmt = $conn->prepare("SELECT Quantity FROM Vouchers WHERE Code = ?");
+    $stmt->bind_param('s', $codes['unlimited']);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    checkVoucherTest('unlimited voucher quantity stays NULL', $row['Quantity'] === null, $failures);
+} finally {
+    $conn->rollback();
+    $model->close();
+}
 
 echo "\nVoucher validation tests: " . ($failures === 0 ? 'ALL PASSED' : "$failures FAILED") . "\n";
 exit($failures === 0 ? 0 : 1);

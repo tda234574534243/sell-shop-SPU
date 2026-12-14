@@ -6,8 +6,19 @@
         public $CONFIG_dbName = "salespage";
         public $conn, $query = null;
         public function __construct() {
-            $this->conn = new mysqli($this->CONFIG_serverName, $this->CONFIG_userName, 
-                                        $this->CONFIG_password, $this->CONFIG_dbName);
+            $host = getenv('DB_HOST');
+            $username = getenv('DB_USER');
+            $password = getenv('DB_PASSWORD');
+            $database = getenv('DB_NAME');
+            $port = getenv('DB_PORT');
+
+            $this->conn = new mysqli(
+                is_string($host) && $host !== '' ? $host : $this->CONFIG_serverName,
+                is_string($username) && $username !== '' ? $username : $this->CONFIG_userName,
+                is_string($password) ? $password : $this->CONFIG_password,
+                is_string($database) && $database !== '' ? $database : $this->CONFIG_dbName,
+                is_string($port) && ctype_digit($port) && (int)$port > 0 ? (int)$port : 3306
+            );
             
             // Check connection
             if ($this->conn->connect_error) {

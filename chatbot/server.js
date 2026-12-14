@@ -197,8 +197,16 @@ app.get('/api/history', async (req, res) => {
   }
 });
 
-app.listen(PORT, HOST, () => {
-  // initialize mongo after server starts
-  initMongo().catch(e => console.warn('initMongo failed:', (e && e.message) || e));
-  console.log(`Chatbot server listening on ${HOST}:${PORT}`);
-});
+function startServer() {
+  const server = app.listen(PORT, HOST, () => {
+    initMongo().catch(e => console.warn('initMongo failed:', (e && e.message) || e));
+    console.log(`Chatbot server listening on ${HOST}:${PORT}`);
+  });
+  return server;
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, startServer };

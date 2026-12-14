@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/vnpay_lib.php';
-require_once __DIR__ . '/../model/m_hoadon.php';
 
 if (PHP_SAPI !== 'cli') {
     header('Content-Type: application/json; charset=utf-8');
@@ -47,6 +46,7 @@ if (!ctype_digit($params['vnp_Amount'])) {
     exit;
 }
 
+require_once __DIR__ . '/../model/m_hoadon.php';
 $model = new M_hoadon();
 $result = $model->applyVnpayResult(
     $params['vnp_TxnRef'],

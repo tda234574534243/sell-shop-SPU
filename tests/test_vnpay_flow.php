@@ -6,6 +6,9 @@ chdir(__DIR__ . '/..');
 putenv('VNPAY_TMN_CODE=TESTCODE');
 putenv('VNPAY_HASH_SECRET=local-test-secret');
 putenv('VNPAY_RETURN_URL');
+$testSecretFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'vnpay-flow-secret-' . bin2hex(random_bytes(8)) . '.json';
+$previousSecretFile = getenv('VNPAY_SECRET_FILE');
+putenv('VNPAY_SECRET_FILE=' . $testSecretFile);
 
 require_once 'vnpay_php/vnpay_lib.php';
 require_once 'vnpay_php/config.php';
@@ -23,13 +26,57 @@ function assertVnpay($label, $condition, &$failures) {
     }
 }
 
+function runVnpayIpn($params)
+{
+    $payload = base64_encode(json_encode($params));
+    $process = proc_open(
+        [PHP_BINARY, __DIR__ . '/vnpay_ipn_worker.php', $payload],
+        [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w']
+        ],
+        $pipes,
+        dirname(__DIR__)
+    );
+
+    if (!is_resource($process)) {
+        throw new RuntimeException('Unable to start the VNPay IPN test worker.');
+    }
+
+    fclose($pipes[0]);
+    $output = stream_get_contents($pipes[1]);
+    $errorOutput = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    $exitCode = proc_close($process);
+
+    if ($exitCode !== 0) {
+        throw new RuntimeException('VNPay IPN test worker failed: ' . $errorOutput);
+    }
+
+    $reply = json_decode($output, true);
+    if (!is_array($reply)) {
+        throw new RuntimeException('VNPay IPN test worker returned invalid JSON.');
+    }
+
+    return $reply;
+}
+
 $secret = 'local-test-secret';
+$invoice = new M_hoadon();
 $sample = [
     'vnp_TmnCode' => 'TESTCODE',
     'vnp_Amount' => '1234500',
     'vnp_OrderInfo' => 'Thanh toan don hang 123',
     'vnp_TxnRef' => '123'
 ];
+$invalidInput = $invoice->applyVnpayResult('not-an-id', '1234500', '00', '00');
+assertVnpay('invalid invoice identifiers are rejected', $invalidInput['result'] === 'invalid_input', $failures);
+
+$missingInvoice = $invoice->applyVnpayResult('999999999', '1234500', '00', '00');
+assertVnpay('unknown invoice identifiers are rejected', $missingInvoice['result'] === 'not_found', $failures);
+
 $signature = VnpayLibrary::createSignature($sample, $secret);
 $signedResponse = $sample + [
     'vnp_SecureHash' => $signature,
@@ -51,7 +98,6 @@ parse_str((string)parse_url($paymentUrl, PHP_URL_QUERY), $query);
 assertVnpay('payment URL amount is already expressed in minor units', ($query['vnp_Amount'] ?? '') === '1234500', $failures);
 assertVnpay('payment URL contains a verifiable signature', VnpayLibrary::verifySignature($query, $secret), $failures);
 
-$invoice = new M_hoadon();
 $items = new M_lsMua();
 $conn = $invoice->getConnection();
 $productResult = $conn->query("SELECT MaSP, TenSP, MaTK FROM Products ORDER BY MaSP LIMIT 1");
@@ -114,6 +160,21 @@ try {
     $duplicateReply = json_decode(ob_get_clean(), true);
     assertVnpay('IPN endpoint acknowledges duplicate callback', ($duplicateReply['RspCode'] ?? '') === '02', $failures);
 
+    $invalidSignatureParams = $ipnParams;
+    $invalidSignatureParams['vnp_SecureHash'] = 'invalid-signature';
+    $invalidSignatureReply = runVnpayIpn($invalidSignatureParams);
+    assertVnpay('IPN rejects invalid signatures', ($invalidSignatureReply['RspCode'] ?? '') === '97', $failures);
+
+    $wrongMerchantParams = $ipnParams;
+    $wrongMerchantParams['vnp_TmnCode'] = 'WRONGCODE';
+    unset($wrongMerchantParams['vnp_SecureHash'], $wrongMerchantParams['vnp_SecureHashType']);
+    $wrongMerchantParams['vnp_SecureHash'] = VnpayLibrary::createSignature($wrongMerchantParams, $vnp_HashSecret);
+    $wrongMerchantReply = runVnpayIpn($wrongMerchantParams);
+    assertVnpay('IPN rejects a correctly signed request from another merchant', ($wrongMerchantReply['RspCode'] ?? '') === '97', $failures);
+
+    $emptyRequestReply = runVnpayIpn([]);
+    assertVnpay('IPN rejects a request without payment parameters', ($emptyRequestReply['RspCode'] ?? '') === '99', $failures);
+
 } finally {
     if ($testOrders) {
         $stmt = $conn->prepare("DELETE FROM HoaDon WHERE MaHD = ?");
@@ -124,6 +185,14 @@ try {
     }
     $items->close();
     $invoice->close();
+    if (file_exists($testSecretFile)) {
+        unlink($testSecretFile);
+    }
+    if ($previousSecretFile === false) {
+        putenv('VNPAY_SECRET_FILE');
+    } else {
+        putenv('VNPAY_SECRET_FILE=' . $previousSecretFile);
+    }
 }
 
 echo "\nVNPay flow tests: " . ($failures === 0 ? 'ALL PASSED' : "$failures FAILED") . "\n";
