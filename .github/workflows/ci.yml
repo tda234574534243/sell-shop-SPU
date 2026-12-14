@@ -1,4 +1,4 @@
-name: CI and Railway CD
+name: Sell-Shop CI
 
 on:
   push:
@@ -88,48 +88,3 @@ jobs:
           php tests/test_wishlist_model_only.php
           php tests/test_vnpay_flow.php
 
-  deploy-railway:
-    name: Deploy configured Railway services
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js for Railway CLI
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Deploy PHP storefront when Railway is configured
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
-          RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
-          RAILWAY_SERVICE_ID: ${{ vars.RAILWAY_PHP_SERVICE_ID }}
-        run: |
-          if [ -z "$RAILWAY_TOKEN" ] || [ -z "$RAILWAY_PROJECT_ID" ] || [ -z "$RAILWAY_ENVIRONMENT_ID" ] || [ -z "$RAILWAY_SERVICE_ID" ]; then
-            echo "Railway deploy skipped: configure RAILWAY_TOKEN and the PHP service/project/environment variables."
-            exit 0
-          fi
-          npx --yes @railway/cli up --ci \
-            --service "$RAILWAY_SERVICE_ID" \
-            --project "$RAILWAY_PROJECT_ID" \
-            --environment "$RAILWAY_ENVIRONMENT_ID"
-
-      - name: Deploy chatbot when its Railway service is configured
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
-          RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
-          RAILWAY_SERVICE_ID: ${{ vars.RAILWAY_CHATBOT_SERVICE_ID }}
-        run: |
-          if [ -z "$RAILWAY_TOKEN" ] || [ -z "$RAILWAY_PROJECT_ID" ] || [ -z "$RAILWAY_ENVIRONMENT_ID" ] || [ -z "$RAILWAY_SERVICE_ID" ]; then
-            echo "Chatbot deploy skipped: configure its Railway service ID to enable this step."
-            exit 0
-          fi
-          npx --yes @railway/cli up chatbot --ci \
-            --service "$RAILWAY_SERVICE_ID" \
-            --project "$RAILWAY_PROJECT_ID" \
-            --environment "$RAILWAY_ENVIRONMENT_ID"
