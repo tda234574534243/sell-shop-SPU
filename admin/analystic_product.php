@@ -1,4 +1,5 @@
-<?php 
+<?php
+require_once __DIR__ . '/_bootstrap.php';
     ob_start();
     include "../template/sidebar.php"; 
     require_once "../controller/c_sanpham.php"; 

@@ -1,13 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-if ((int)($_SESSION['levelID'] ?? 0) !== 1) {
-    http_response_code(403);
-    exit('Bạn không có quyền truy cập trang này.');
-}
-
+require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/../helper/vnpay_secrets.php';
 
 if (empty($_SESSION['vnpay_settings_csrf'])) {

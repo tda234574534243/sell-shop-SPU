@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/_bootstrap.php'; ?>
 <?php include "../template/sidebar.php"; ?>
 <?php include ('../template/toastMess.php') ?>
 <?php

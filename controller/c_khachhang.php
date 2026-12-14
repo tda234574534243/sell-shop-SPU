@@ -1,6 +1,8 @@
 <?php
 require_once '../model/m_khachhang.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 class KhachHangController {
     private $khachHangModel;

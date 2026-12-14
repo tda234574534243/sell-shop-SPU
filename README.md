@@ -81,6 +81,13 @@ npm install
 node server.js
 ```
 
+## Chạy bằng Docker trên Windows
+- Cài và khởi động Docker Desktop, sau đó chạy `run.bat` ở thư mục gốc dự án.
+- Lần chạy đầu sẽ build PHP/Apache và chatbot, khởi động MySQL rồi nạp `install/full_schema.sql` vào database trống.
+- Script tự chọn cổng trống trong khoảng `8080–8090` cho website; chatbot luôn dùng cổng `3000`. Có thể đặt `APP_PORT` trước khi chạy để chọn cổng website. `run.bat` cập nhật URL chatbot localhost về cổng `3000`. Mở các URL được in ra khi script hoàn tất.
+- Dữ liệu MySQL, ảnh tải lên, dữ liệu trang và khóa cấu hình admin được giữ trong Docker volumes; `docker compose down` chỉ dừng/xóa container, không xóa dữ liệu. Không dùng `docker compose down --volumes` nếu muốn giữ dữ liệu.
+- Chatbot cần Gemini API key được cấu hình trong trang admin. Các giá trị MySQL mặc định trong compose chỉ dành cho máy local, không dùng khi triển khai public/production.
+
 ## Kiểm tra an ninh cơ bản (check-list)
 - Chuyển query nhạy cảm sang prepared statements (`mysqli_prepare`).
 - Thực hiện `htmlspecialchars()` khi echo các giá trị từ user.

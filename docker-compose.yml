@@ -1,0 +1,99 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-localroot}
+      MYSQL_DATABASE: salespage
+      MYSQL_USER: sellshop
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-sellshop_local}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./install/full_schema.sql:/docker-entrypoint-initdb.d/001-full_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  secrets-init:
+    image: alpine:3.20
+    command: ["sh", "-c", "chown 33:33 /app-secrets && chmod 700 /app-secrets"]
+    volumes:
+      - app-secrets:/app-secrets
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: sellshop
+      DB_PASSWORD: ${MYSQL_PASSWORD:-sellshop_local}
+      DB_NAME: salespage
+      CHATBOT_SECRET_FILE: /var/www/app-secrets/chatbot.json
+      EMAIL_SECRET_FILE: /var/www/app-secrets/email.json
+      VNPAY_SECRET_FILE: /var/www/app-secrets/vnpay.json
+      CHATBOT_CHAT_API_URL: http://localhost:3000/api/chat
+      VNPAY_RETURN_URL: http://localhost:${APP_PORT:-8080}/sell-shop-SPU/vnpay_php/vnpay_return.php
+    depends_on:
+      db:
+        condition: service_healthy
+      secrets-init:
+        condition: service_completed_successfully
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - app-secrets:/var/www/app-secrets
+      - app-logs:/var/www/html/sell-shop-SPU/logs
+      - app-product-images:/var/www/html/sell-shop-SPU/media/image/Product_img
+      - app-avatars:/var/www/html/sell-shop-SPU/media/image/avatars
+      - app-uploads:/var/www/html/sell-shop-SPU/media/image/uploads
+      - app-page-data:/var/www/html/sell-shop-SPU/public/DATA
+      - ./chatbot_settings.json:/var/www/html/sell-shop-SPU/chatbot_settings.json
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/sell-shop-SPU/') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  chatbot:
+    build:
+      context: ./chatbot
+      dockerfile: Dockerfile
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      PRODUCTS_API_URL: http://app/sell-shop-SPU/chatbot/get_products.php
+      CHATBOT_SECRET_FILE: /run/app-secrets/chatbot.json
+    depends_on:
+      app:
+        condition: service_started
+      secrets-init:
+        condition: service_completed_successfully
+    ports:
+      - "3000:3000"
+    volumes:
+      - app-secrets:/run/app-secrets:ro
+    user: "33:33"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  app-secrets:
+  app-logs:
+  app-product-images:
+  app-avatars:
+  app-uploads:
+  app-page-data:

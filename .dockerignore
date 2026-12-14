@@ -1,0 +1,8 @@
+.git
+.git/**
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/logs
+chatbot_settings.json

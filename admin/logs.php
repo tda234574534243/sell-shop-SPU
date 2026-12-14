@@ -1,9 +1,5 @@
 <?php
-session_start();
-if (!isset($_SESSION['levelID']) || $_SESSION['levelID'] != 1) {
-    header('Location: ../signIn.php');
-    exit;
-}
+require_once __DIR__ . '/_bootstrap.php';
 
 // Load logger if available; otherwise provide a minimal fallback to avoid fatal errors
 if (file_exists(__DIR__ . '/../helper/logger.php')) {
