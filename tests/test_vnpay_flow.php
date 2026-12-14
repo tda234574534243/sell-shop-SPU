@@ -5,6 +5,7 @@ chdir(__DIR__ . '/..');
 
 putenv('VNPAY_TMN_CODE=TESTCODE');
 putenv('VNPAY_HASH_SECRET=local-test-secret');
+putenv('VNPAY_RETURN_URL');
 
 require_once 'vnpay_php/vnpay_lib.php';
 require_once 'vnpay_php/config.php';
@@ -35,6 +36,11 @@ $signedResponse = $sample + [
     'vnp_SecureHashType' => 'HmacSHA512'
 ];
 assertVnpay('valid signed response verifies', VnpayLibrary::verifySignature($signedResponse, $secret), $failures);
+assertVnpay(
+    'local return URL uses the active PHP server port',
+    $vnp_Returnurl === 'http://127.0.0.1:8000/sell-shop-SPU/vnpay_php/vnpay_return.php',
+    $failures
+);
 $tampered = $signedResponse;
 $tampered['vnp_Amount'] = '1234501';
 assertVnpay('tampered amount fails signature verification', !VnpayLibrary::verifySignature($tampered, $secret), $failures);

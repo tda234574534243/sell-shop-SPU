@@ -11,22 +11,36 @@
 
        /**
         * Create a new invoice (HoaDon) with optional status.
-        * Ensures `Status` column exists (adds it if missing) for backward compatibility.
         * Returns inserted MaHD on success, or false on error.
         */
        public function createHoaDon($maTK, $sotien, $status = 'Chờ thanh toán') {
-           // ensure Status column exists (MySQL 8+ supports IF NOT EXISTS)
-           $this->setQuery("ALTER TABLE HoaDon ADD COLUMN IF NOT EXISTS `Status` VARCHAR(50) DEFAULT 'Chờ thanh toán'");
-           $this->excuteQuery();
+           try {
+               $columns = $this->conn->query("SHOW COLUMNS FROM HoaDon LIKE 'Status'");
+               if ($columns === false) {
+                   return false;
+               }
 
-           $maTK = $this->real_escape_string($maTK);
-           $sotien = $this->real_escape_string($sotien);
-           $status = $this->real_escape_string($status);
+               if ($columns->num_rows === 0) {
+                   $this->setQuery("ALTER TABLE HoaDon ADD COLUMN `Status` VARCHAR(50) DEFAULT 'Chờ thanh toán'");
+                   if ($this->excuteQuery() === false) {
+                       return false;
+                   }
+               }
 
-           $this->setQuery("INSERT INTO HoaDon (MaTK, SoTien, `Status`) VALUES ('$maTK', '$sotien', '$status')");
-           $res = $this->excuteQuery();
-           if ($res === false) return false;
-           return $this->conn->insert_id;
+               $maTK = $this->real_escape_string($maTK);
+               $sotien = $this->real_escape_string($sotien);
+               $status = $this->real_escape_string($status);
+
+               $this->setQuery("INSERT INTO HoaDon (MaTK, SoTien, `Status`) VALUES ('$maTK', '$sotien', '$status')");
+               $res = $this->excuteQuery();
+               if ($res === false) {
+                   return false;
+               }
+               return $this->conn->insert_id;
+           } catch (Throwable $e) {
+               error_log('[orders] Failed to create invoice: ' . $e->getMessage());
+               return false;
+           }
        }
 
        /**

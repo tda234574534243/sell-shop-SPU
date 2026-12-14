@@ -25,6 +25,21 @@
     if ($maKH <= 0) {
         die("Vui lòng đăng nhập");
     }
+
+    if ($paymentMethod === 'vnpay') {
+        require_once __DIR__ . '/../vnpay_php/config.php';
+        if ($vnp_TmnCode === '' || $vnp_HashSecret === '' || $vnp_Url === '' || $vnp_Returnurl === '') {
+            $_SESSION['toast'] = [
+                'title' => 'VNPay chưa sẵn sàng',
+                'message' => 'Không thể chuyển tới VNPay vì PHP chưa được cấu hình VNPAY_TMN_CODE và VNPAY_HASH_SECRET từ Sandbox.',
+                'type' => 'error',
+                'duration' => 5000
+            ];
+            header("Location: ../payProduct.php?action=checkout");
+            exit;
+        }
+    }
+
     // do not validate total here (we recalc on server below)
 
     // If payment method is local (COD), require explicit confirmation + captcha

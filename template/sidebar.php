@@ -180,6 +180,9 @@ if ((int)($_SESSION['levelID'] ?? 0) !== 1) {
                     <a href="./shipping_settings.php"><i class="fa-solid fa-truck"></i><span class="ms-2">Cài đặt vận chuyển</span></a>
                 </li>
                 <li>
+                    <a href="./vnpay_settings.php"><i class="fa-solid fa-credit-card"></i><span class="ms-2">Cài đặt VNPay</span></a>
+                </li>
+                <li>
                     <a href="./chatbot_settings.php"><i class="fa-solid fa-robot"></i><span class="ms-2">Cài đặt chatbot</span></a>
                 </li>
                 <li>

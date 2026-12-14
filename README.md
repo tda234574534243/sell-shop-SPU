@@ -51,9 +51,10 @@ Luồng đơn hàng ngắn gọn: Client → `controller/c_thanhToan.php` (tính
    - Mở file `model/m_database.php` và kiểm tra cấu hình host/user/password/dbName. Mặc định local là `127.0.0.1`, `root`, `""`; dùng IP loopback để tránh chậm phân giải `localhost` trên Windows.
 
 4) Cấu hình VNPAY (nếu dùng)
-   - Dùng đúng bộ credentials Sandbox được VNPay cấp qua email; giữ `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` trong environment, không ghi vào source. Endpoint theo bộ test mới là `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (có thể đặt qua `VNPAY_PAYMENT_URL`). Luồng PAY hiện vẫn dùng API `2.1.0`.
-   - Khi chạy local, đặt `VNPAY_RETURN_URL` về handler local, ví dụ `http://localhost:8080/sell-shop-SPU/vnpay_php/vnpay_return.php`. Trình duyệt người dùng có thể quay về localhost; tuy nhiên IPN là GET server-to-server và cần URL public HTTPS, nên localhost không nhận được IPN từ VNPay. Nếu cần kiểm thử IPN thật, dùng URL public HTTPS.
-   - Không đưa mã merchant/secret thật vào Git. Dùng sandbox credentials và giữ `VNPAY_HASH_SECRET` trong cấu hình môi trường.
+   - Quản trị viên nhập Terminal Code và Secret Key tại **Admin → Cài đặt VNPay**. Giá trị được lưu ngoài web root, không hiển thị lại trong trình duyệt hoặc source code. Nếu không lưu trong admin, PHP vẫn có thể đọc `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` từ environment.
+   - Endpoint Sandbox mặc định là `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (có thể đặt qua `VNPAY_PAYMENT_URL`). Luồng PAY dùng API `2.1.0`.
+   - Khi chạy local tại cổng 8000, URL trả về mặc định là `http://127.0.0.1:8000/sell-shop-SPU/vnpay_php/vnpay_return.php`; đặt `VNPAY_RETURN_URL` khi deploy sang domain khác. VNPay phải cho phép URL trả về đó. IPN là GET server-to-server, nên cần URL public HTTPS nếu muốn dùng IPN.
+   - Có thể đặt `VNPAY_SECRET_FILE` thành đường dẫn tuyệt đối, bền vững và ngoài web root. Không đưa mã merchant/secret thật vào Git hoặc chat.
 
 5) (Tùy chọn) Chatbot proxy
    - Nếu bạn muốn bật chatbot, vào folder `chatbot/`, chỉnh `.env` (set `GEMINI_MODEL` và tùy chọn `GEMINI_API_KEY` dự phòng), chạy `npm install` rồi `node server.js`.
