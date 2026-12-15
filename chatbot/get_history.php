@@ -12,7 +12,10 @@ if (!$user_id) {
 
 require_once __DIR__ . '/../helper/chatbot_settings.php';
 $settings = chatbot_load_settings();
-$nodeUrl = $settings['history_api_url'];
+$configuredHistoryUrl = getenv('CHATBOT_HISTORY_API_URL');
+$nodeUrl = is_string($configuredHistoryUrl) && trim($configuredHistoryUrl) !== ''
+    ? trim($configuredHistoryUrl)
+    : $settings['history_api_url'];
 $url = $nodeUrl . '?user_id=' . urlencode($user_id);
 
 $ch = curl_init($url);

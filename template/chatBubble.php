@@ -66,6 +66,9 @@ $chatbotSettings = chatbot_load_settings();
 
 <script>
 window.CHATBOT_API_URL = <?= json_encode($chatbotSettings['chat_api_url'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+if (window.location.hostname.endsWith('.trycloudflare.com')) {
+    window.CHATBOT_API_URL = new URL('/api/chat', window.location.origin).href;
+}
 window.CHATBOT_HISTORY_URL = window.CHATBOT_HISTORY_URL || '/sell-shop-SPU/chatbot/get_history.php';
 window.CURRENT_USER_ID = <?php echo isset($_SESSION['user_id']) ? intval($_SESSION['user_id']) : 0; ?>;
 

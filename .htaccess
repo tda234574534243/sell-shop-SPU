@@ -7,12 +7,12 @@
 Options -Indexes
 
 <IfModule mod_authz_core.c>
-  <FilesMatch "^(\.env|\.ini|\.sql|\.bak|composer\.(json|lock)|\.git)($|\.)">
+  <FilesMatch "^(\.env|\.ini|\.sql|\.bak|composer\.(json|lock)|docker-compose\.ya?ml|Dockerfile|\.dockerignore|\.git)($|\.)">
     Require all denied
   </FilesMatch>
 </IfModule>
 <IfModule !mod_authz_core.c>
-  <FilesMatch "^(\.env|\.ini|\.sql|\.bak|composer\.(json|lock)|\.git)($|\.)">
+  <FilesMatch "^(\.env|\.ini|\.sql|\.bak|composer\.(json|lock)|docker-compose\.ya?ml|Dockerfile|\.dockerignore|\.git)($|\.)">
     Order allow,deny
     Deny from all
   </FilesMatch>
@@ -44,6 +44,7 @@ Options -Indexes
 
 # Prevent access to the .git directory
 RedirectMatch 404 \.git
+RedirectMatch 404 \.github
 
 # Disable execution of PHP and related scripts in upload and media folders
 <IfModule mod_rewrite.c>

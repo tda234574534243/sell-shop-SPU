@@ -102,6 +102,23 @@ docker compose down
 
 App đồng bộ quyền ghi cho Apache khi khởi động. PHP sessions được lưu riêng trong Docker volume để tồn tại qua lần tạo lại container. Sau lần cập nhật đầu tiên có thể cần đăng nhập lại vì phiên cũ được lưu trong container trước đó. Image PHP có `mbstring` để các thao tác tạo và đổi tên trang hoạt động.
 
+### Mở website bằng Cloudflare Quick Tunnel
+
+Quick Tunnel phù hợp để demo tạm thời, không cần tài khoản Cloudflare hoặc domain riêng. URL `trycloudflare.com` được tạo ngẫu nhiên; bất kỳ ai có URL đều có thể truy cập, và URL ngừng hoạt động khi tunnel dừng.
+
+```powershell
+# Khởi động gateway và tunnel
+docker compose --profile tunnel up -d cloudflared
+
+# Xem URL do Cloudflare cấp
+docker compose --profile tunnel logs -f cloudflared
+
+# Dừng truy cập công khai, giữ app và dữ liệu chạy bình thường
+docker compose --profile tunnel stop cloudflared tunnel-gateway
+```
+
+Gateway chuyển website tới PHP và `/api/chat` tới chatbot. Cổng PHP và Node chỉ bind vào `127.0.0.1` trên máy chủ; không cần mở port-forwarding trên router. Quick Tunnel là công cụ phát triển, URL thay đổi khi tạo tunnel mới và không có cam kết uptime. Không dùng cho dữ liệu thật hoặc production. Thanh toán VNPay cần callback URL HTTPS public phù hợp; URL tunnel tạm thời không phải cấu hình callback ổn định.
+
 ## Chạy local bằng XAMPP
 
 ### 1. Chuẩn bị
