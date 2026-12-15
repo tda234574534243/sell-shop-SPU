@@ -28,6 +28,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    command:
+      - sh
+      - -c
+      - chown -R www-data:www-data /var/www/html/sell-shop-SPU/public/DATA /var/www/html/sell-shop-SPU/media/image/uploads /var/lib/php/sessions && exec apache2-foreground
     environment:
       DB_HOST: db
       DB_PORT: 3306
@@ -53,6 +57,7 @@ services:
       - app-avatars:/var/www/html/sell-shop-SPU/media/image/avatars
       - app-uploads:/var/www/html/sell-shop-SPU/media/image/uploads
       - app-page-data:/var/www/html/sell-shop-SPU/public/DATA
+      - app-php-sessions:/var/lib/php/sessions
       - ./chatbot_settings.json:/var/www/html/sell-shop-SPU/chatbot_settings.json
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/sell-shop-SPU/') === false ? 1 : 0);"]
@@ -97,3 +102,4 @@ volumes:
   app-avatars:
   app-uploads:
   app-page-data:
+  app-php-sessions:

@@ -1049,5 +1049,4 @@ class M_pagebuilder {
         return isset($_SESSION['levelID']) && $_SESSION['levelID'] == 1;
     }
 }
-?>
 

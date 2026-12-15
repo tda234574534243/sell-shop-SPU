@@ -86,6 +86,7 @@ node server.js
 - Lần chạy đầu sẽ build PHP/Apache và chatbot, khởi động MySQL rồi nạp `install/full_schema.sql` vào database trống.
 - Script tự chọn cổng trống trong khoảng `8080–8090` cho website; chatbot luôn dùng cổng `3000`. Có thể đặt `APP_PORT` trước khi chạy để chọn cổng website. `run.bat` cập nhật URL chatbot localhost về cổng `3000`. Mở các URL được in ra khi script hoàn tất.
 - Dữ liệu MySQL, ảnh tải lên, dữ liệu trang và khóa cấu hình admin được giữ trong Docker volumes; `docker compose down` chỉ dừng/xóa container, không xóa dữ liệu. Không dùng `docker compose down --volumes` nếu muốn giữ dữ liệu.
+- Khi app khởi động, quyền ghi trên volume dữ liệu Page Editor, ảnh tải lên và phiên đăng nhập được đồng bộ cho Apache. Phiên PHP được lưu trong Docker volume để không bị mất khi container được tạo lại; đăng nhập lại một lần sau lần cập nhật đầu tiên. Image PHP cũng cài `mbstring` để tạo và đổi tên trang hoạt động.
 - Chatbot cần Gemini API key được cấu hình trong trang admin. Các giá trị MySQL mặc định trong compose chỉ dành cho máy local, không dùng khi triển khai public/production.
 
 ## Kiểm tra an ninh cơ bản (check-list)
