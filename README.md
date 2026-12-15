@@ -1,116 +1,192 @@
-# Sell-Shop-SPU — Hệ thống bán hàng (Project README)
+<div align="center">
 
-Tài liệu này mô tả kiến trúc, lý thuyết, cách cài đặt và vận hành dự án Sell-Shop-SPU (PHP + MySQL). Hướng dẫn phù hợp cho môi trường phát triển local (XAMPP/WAMP) và staging.
+# 🛍️ Sell-Shop-SPU
 
-## Mục tiêu hệ thống
-- Trang bán hàng đơn giản: danh sách sản phẩm, giỏ hàng, wishlist, voucher, thanh toán (VNPAY), bảng quản trị cơ bản.
-- Thiết kế không dùng framework nặng — dễ đọc, mở rộng nhanh cho mục đích học tập và thử nghiệm.
+### Website thương mại điện tử PHP + MySQL
 
-## Kiến trúc & luồng dữ liệu (high level)
+Quản lý sản phẩm, đơn hàng và nội dung cửa hàng trong một ứng dụng web; có thể chạy nhanh bằng Docker Compose trên Windows.
 
-- Trình duyệt (Client)
-  - UI HTML/PHP (trong `template/`) + CSS/JS từ `public/`.
-  - Thực hiện các thao tác: thêm/xóa giỏ hàng (AJAX), đăng nhập, áp voucher, gọi trang thanh toán.
-- Webserver (PHP)
-  - Controllers (`controller/`) nhận request từ client, xử lý logic nghiệp vụ, gọi các model.
-  - Models (`model/`) truy xuất MySQL thông qua `model/m_database.php`.
-  - Templates (`template/`) render HTML, bao gồm component như header/footer. Chatbot UI nằm trong `template/chatBubble.php`.
-- Database (MySQL)
-  - Lưu sản phẩm, khách hàng, đơn hàng, voucher, wishlist, các bảng liên quan.
-- External services
-  - VNPAY (thanh toán) — các file trong `vnpay_php/` xử lý redirect/notify.
-  - Chatbot proxy (Node) — `chatbot/` (tùy chọn) để gọi model AI an toàn.
-  - Gmail SMTP — quản trị viên cấu hình Gmail App Password tại Admin → Cài đặt Gmail; thông tin bí mật lưu ngoài web root.
+![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
+![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
 
-Luồng đơn hàng ngắn gọn: Client → `controller/c_thanhToan.php` (tính toán server-side) → tạo hoá đơn vào DB → nếu trả VNPAY thì redirect/confirm.
+[Chạy với Docker](#chạy-nhanh-với-docker) ·
+[Cài local](#chạy-local-bằng-xampp) ·
+[Kiểm thử](#kiểm-thử) ·
+[Tài liệu](#tài-liệu-liên-quan)
 
-## Lý thuyết & quyết định thiết kế
-- Server-side authoritative: tất cả tính toán quan trọng (tổng tiền, phí ship, voucher) PHẢI được tính trên server, không tin dữ liệu từ client.
-- Hạn chế SQL injection: hiện code dùng chuỗi SQL ở một số nơi — cần chuyển sang prepared statements `mysqli_prepare` trong `model/*`.
-- XSS: escape mọi dữ liệu user-driven trước khi echo ra HTML (use `htmlspecialchars($s, ENT_QUOTES, 'UTF-8')`).
-- Uploads: lưu file an toàn, validate MIME, không cho thực thi mã upload.
-
-## Thư mục chính
-- `controller/` — các script xử lý request (ví dụ `c_thanhToan.php`, `c_signUp.php`)
-- `model/` — truy vấn DB và logic dữ liệu
-- `template/` — layout và component (header/footer/chat bubble)
-- `public/` — `CSS/`, `JS/`, `image/`
-- `vnpay_php/` — tích hợp VNPAY
-- `install/` — các script SQL và `install.bat`
-
-## Cài đặt (Windows/XAMPP)
-
-1) Chuẩn bị môi trường
-   - Cài XAMPP (Apache + MySQL + PHP). Khởi chạy Apache và MySQL.
-   - Đặt project vào `c:\xampp\htdocs\sell-shop-SPU`.
-
-2) Cài Database tự động (script)
-   - Mở `install/install.bat` (Windows) và chạy nó. Script sẽ import các file SQL cần thiết.
-   - Nếu muốn chạy thủ công: import `install/full_schema.sql` hoặc `install/create_db.sql` bằng phpMyAdmin hoặc MySQL client.
-
-3) Cấu hình kết nối DB
-   - Mở file `model/m_database.php` và kiểm tra cấu hình host/user/password/dbName. Mặc định local là `127.0.0.1`, `root`, `""`; dùng IP loopback để tránh chậm phân giải `localhost` trên Windows.
-
-4) Cấu hình VNPAY (nếu dùng)
-   - Quản trị viên nhập Terminal Code và Secret Key tại **Admin → Cài đặt VNPay**. Giá trị được lưu ngoài web root, không hiển thị lại trong trình duyệt hoặc source code. Nếu không lưu trong admin, PHP vẫn có thể đọc `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` từ environment.
-   - Endpoint Sandbox mặc định là `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` (có thể đặt qua `VNPAY_PAYMENT_URL`). Luồng PAY dùng API `2.1.0`.
-   - Khi chạy local tại cổng 8000, URL trả về mặc định là `http://127.0.0.1:8000/sell-shop-SPU/vnpay_php/vnpay_return.php`; đặt `VNPAY_RETURN_URL` khi deploy sang domain khác. VNPay phải cho phép URL trả về đó. IPN là GET server-to-server, nên cần URL public HTTPS nếu muốn dùng IPN.
-   - Có thể đặt `VNPAY_SECRET_FILE` thành đường dẫn tuyệt đối, bền vững và ngoài web root. Không đưa mã merchant/secret thật vào Git hoặc chat.
-
-5) (Tùy chọn) Chatbot proxy
-   - Nếu bạn muốn bật chatbot, vào folder `chatbot/`, chỉnh `.env` (set `GEMINI_MODEL` và tùy chọn `GEMINI_API_KEY` dự phòng), chạy `npm install` rồi `node server.js`.
-   - Quản trị viên cấu hình URL `/api/chat`, `/api/history` và nhập/thay/xóa Gemini API key trong **Admin → Cài đặt chatbot**. Key được lưu ngoài thư mục web, không gửi xuống trình duyệt; dịch vụ Node.js đọc key đã lưu mà không cần khởi động lại.
-   - PHP và Node.js mặc định dùng chung tệp trong thư mục tạm hệ thống. Khi deploy, nên đặt cùng đường dẫn tuyệt đối `CHATBOT_SECRET_FILE` ở vị trí bền vững ngoài web root cho cả hai dịch vụ; giới hạn quyền đọc tệp/thư mục cho đúng tài khoản hoặc nhóm dịch vụ.
-
-6) Mở site
-   - Truy cập `http://localhost/sell-shop-SPU/` trong trình duyệt.
-
-## `install/install.bat` (mô tả)
-- Script này thực thi lệnh MySQL import cho các file SQL trong `install/`. Trước khi chạy, điều chỉnh thông tin kết nối (user/password) nếu không dùng root không password.
-- Nếu script không chạy (quyền admin), bạn có thể import SQL bằng phpMyAdmin.
-
-## Các lệnh hữu ích
-- Import SQL thủ công:
-```powershell
-mysql -u root -p < install\\full_schema.sql
-```
-- Chạy server Node chatbot (nếu dùng):
-```bash
-cd chatbot
-npm install
-node server.js
-```
-
-## Chạy bằng Docker trên Windows
-- Cài và khởi động Docker Desktop, sau đó chạy `run.bat` ở thư mục gốc dự án.
-- Lần chạy đầu sẽ build PHP/Apache và chatbot, khởi động MySQL rồi nạp `install/full_schema.sql` vào database trống.
-- Script tự chọn cổng trống trong khoảng `8080–8090` cho website; chatbot luôn dùng cổng `3000`. Có thể đặt `APP_PORT` trước khi chạy để chọn cổng website. `run.bat` cập nhật URL chatbot localhost về cổng `3000`. Mở các URL được in ra khi script hoàn tất.
-- Dữ liệu MySQL, ảnh tải lên, dữ liệu trang và khóa cấu hình admin được giữ trong Docker volumes; `docker compose down` chỉ dừng/xóa container, không xóa dữ liệu. Không dùng `docker compose down --volumes` nếu muốn giữ dữ liệu.
-- Khi app khởi động, quyền ghi trên volume dữ liệu Page Editor, ảnh tải lên và phiên đăng nhập được đồng bộ cho Apache. Phiên PHP được lưu trong Docker volume để không bị mất khi container được tạo lại; đăng nhập lại một lần sau lần cập nhật đầu tiên. Image PHP cũng cài `mbstring` để tạo và đổi tên trang hoạt động.
-- Chatbot cần Gemini API key được cấu hình trong trang admin. Các giá trị MySQL mặc định trong compose chỉ dành cho máy local, không dùng khi triển khai public/production.
-
-## Kiểm tra an ninh cơ bản (check-list)
-- Chuyển query nhạy cảm sang prepared statements (`mysqli_prepare`).
-- Thực hiện `htmlspecialchars()` khi echo các giá trị từ user.
-- Thêm CSRF token cho form admin và endpoint thay đổi dữ liệu.
-- Kiểm tra upload path và disable PHP execution trong thư mục upload.
-
-## Triển khai & vận hành
-- Không commit file cấu hình chứa mật khẩu hoặc key.
-- Thiết lập backup DB định kỳ.
-- Giới hạn quyền DB của tài khoản ứng dụng (không dùng root cho ứng dụng production).
-
-## Test & Dev notes
-- Có một số file test trong `tests/` (ví dụ `test_wishlist_model_only.php`) — dùng để kiểm tra model wishlist độc lập.
-- Logs DB được ghi trong `logs/` — kiểm tra khi gặp lỗi SQL.
-
-## CI/CD
-- GitHub Actions chạy khi push lên `main`, mở pull request hoặc chạy thủ công. CI lint toàn bộ PHP, chạy unit/API tests của chatbot và kiểm thử secret, voucher, wishlist, VNPay trên MySQL service dùng riêng cho workflow.
-- Chạy chatbot tests tại máy local: `cd chatbot` rồi `npm test`.
-- Chạy PHP tests cần MySQL cục bộ với database `salespage` đã nạp `install/full_schema.sql`; có thể đặt `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` để chọn database test. Không chạy các test database vào database production.
-- Workflow chỉ chạy kiểm thử, không tự deploy hoặc áp dụng database migration; các bài test không gửi email, gọi Gemini hay thực hiện thanh toán thật. Sao lưu database trước khi thay đổi schema trên môi trường production.
+</div>
 
 ---
 
+## 🧭 Mục lục
 
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng](#tính-năng)
+- [Kiến trúc](#kiến-trúc)
+- [Chạy nhanh với Docker](#chạy-nhanh-với-docker)
+- [Chạy local bằng XAMPP](#chạy-local-bằng-xampp)
+- [Cấu hình tích hợp](#cấu-hình-tích-hợp)
+- [Kiểm thử](#kiểm-thử)
+- [Cấu trúc dự án](#cấu-trúc-dự-án)
+- [Bảo mật và triển khai](#bảo-mật-và-triển-khai)
+- [Tài liệu liên quan](#tài-liệu-liên-quan)
+
+## Giới thiệu
+
+**Sell-Shop-SPU** là ứng dụng bán hàng trực tuyến xây dựng bằng PHP và MySQL, phù hợp cho học tập, phát triển và thử nghiệm. Giao diện PHP kết hợp JavaScript; các chức năng nghiệp vụ được tổ chức trong controller và model thay vì phụ thuộc vào một framework lớn.
+
+> **Luồng đơn hàng:** Trình duyệt → `controller/c_thanhToan.php` → kiểm tra và tính toán ở server → lưu đơn vào MySQL → chuyển sang VNPay nếu chọn thanh toán trực tuyến.
+
+## Tính năng
+
+| Khu vực | Chức năng |
+| --- | --- |
+| 🛒 Cửa hàng | Duyệt và tìm sản phẩm, giỏ hàng, wishlist, voucher, thanh toán và theo dõi đơn hàng |
+| 🧑‍💼 Quản trị | Quản lý dữ liệu cửa hàng, tài khoản, đơn hàng, thông báo và cài đặt |
+| 🧱 Page Editor | Tạo trang và sắp xếp block nội dung; hỗ trợ undo/redo |
+| 📊 Báo cáo | Thống kê doanh thu, sản phẩm và người dùng trực tuyến |
+| 💳 Tích hợp | VNPay; chatbot Node.js tùy chọn kết nối Gemini |
+| ✉️ Cấu hình | Cài đặt email SMTP và các thông tin dịch vụ từ trang quản trị |
+
+## Kiến trúc
+
+```text
+Trình duyệt
+    │ HTML / JavaScript / AJAX
+    ▼
+Apache + PHP ───────► MySQL
+    │
+    ├── VNPay (chuyển hướng thanh toán và xử lý kết quả)
+    └── Node.js chatbot ─────► Gemini API
+```
+
+| Thành phần | Vai trò |
+| --- | --- |
+| `controller/` | Nhận request và điều phối nghiệp vụ |
+| `model/` | Truy cập MySQL và xử lý dữ liệu |
+| `template/`, `public/` | Giao diện, tài nguyên CSS/JS và thành phần dùng chung |
+| `admin/` | Trang quản trị và Page Editor |
+| `chatbot/` | Dịch vụ Node.js làm proxy cho chatbot |
+| `install/` | Schema và script cài đặt database |
+
+## Chạy nhanh với Docker
+
+### Yêu cầu
+
+- Windows với Docker Desktop đang chạy.
+- Docker Compose v2.
+
+### Khởi động
+
+Mở PowerShell hoặc Command Prompt tại thư mục chứa `run.bat`, sau đó chạy:
+
+```powershell
+.\run.bat
+```
+
+Script sẽ build các image, khởi động PHP/Apache, MySQL và chatbot, rồi in URL để mở ứng dụng. Website dùng một cổng trống trong khoảng `8080–8090`; chatbot dùng cổng `3000`. Ở lần chạy đầu, MySQL nạp `install/full_schema.sql` vào database mới.
+
+### Lệnh hữu ích
+
+```powershell
+# Xem log dịch vụ
+docker compose logs -f app db chatbot
+
+# Dừng container, giữ lại dữ liệu
+docker compose down
+```
+
+> **Lưu ý dữ liệu:** Database, ảnh tải lên, dữ liệu Page Editor và phiên đăng nhập được lưu trong Docker volumes. Không chạy `docker compose down --volumes` nếu bạn muốn giữ các dữ liệu này.
+
+App đồng bộ quyền ghi cho Apache khi khởi động. PHP sessions được lưu riêng trong Docker volume để tồn tại qua lần tạo lại container. Sau lần cập nhật đầu tiên có thể cần đăng nhập lại vì phiên cũ được lưu trong container trước đó. Image PHP có `mbstring` để các thao tác tạo và đổi tên trang hoạt động.
+
+## Chạy local bằng XAMPP
+
+### 1. Chuẩn bị
+
+- Cài XAMPP có Apache, MySQL và PHP.
+- Đặt thư mục dự án tại `C:\xampp\htdocs\sell-shop-SPU`.
+- Khởi động Apache và MySQL; bật các extension PHP cần thiết như `mysqli`, `curl`, `gd` và `mbstring`.
+
+### 2. Tạo database
+
+Tạo database `salespage`, sau đó import [`install/full_schema.sql`](install/full_schema.sql) bằng phpMyAdmin hoặc MySQL client. Có thể dùng [`install/install.bat`](install/install.bat) nếu cấu hình MySQL trên máy phù hợp.
+
+Ứng dụng mặc định kết nối `127.0.0.1:3306` bằng user `root`, mật khẩu rỗng và database `salespage`. Có thể thay các giá trị này bằng biến môi trường `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` và `DB_NAME`.
+
+### 3. Mở ứng dụng
+
+Truy cập <http://localhost/sell-shop-SPU/>. Cấu hình thông tin tài khoản quản trị theo môi trường database của bạn; không dùng thông tin mặc định trong môi trường public.
+
+## Cấu hình tích hợp
+
+### Chatbot
+
+- Có thể cấu hình Gemini API key và URL dịch vụ tại **Admin → Cài đặt chatbot**.
+- Key do trang quản trị quản lý được lưu ngoài web root và không gửi xuống trình duyệt. Node.js đọc lại cấu hình khi nhận request.
+- Với môi trường phát triển độc lập, xem hướng dẫn trong [`chatbot/README.md`](chatbot/README.md). Không commit `.env` hoặc API key.
+
+### VNPay
+
+- Cấu hình Terminal Code, Secret Key và URL trả kết quả tại **Admin → Cài đặt VNPay** hoặc bằng biến môi trường phù hợp.
+- Mặc định ứng dụng dùng VNPay sandbox; kiểm tra chính xác URL trả về và cổng ứng dụng khi chạy local.
+- Khi triển khai thật, cần HTTPS và URL callback/IPN public mà VNPay có thể truy cập. Không đưa thông tin merchant hoặc secret vào source code.
+
+### Email
+
+Quản trị viên cấu hình Gmail SMTP tại **Admin → Cài đặt Gmail**. App Password được lưu trong tệp cấu hình bí mật ngoài web root; giới hạn quyền đọc tệp cho tài khoản dịch vụ.
+
+## Kiểm thử
+
+### Chatbot
+
+```powershell
+cd chatbot
+npm ci
+npm test
+```
+
+### PHP và database
+
+CI lint toàn bộ file PHP, chạy test chatbot và chạy các bài test PHP với MySQL 8.4 cùng schema riêng. Một số bài test PHP cần database `salespage` đã nạp `install/full_schema.sql`; cấu hình kết nối qua các biến môi trường `DB_*`.
+
+> Chỉ chạy các bài test database trên database dùng cho kiểm thử, không chạy trên dữ liệu production.
+
+Workflow CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+## Cấu trúc dự án
+
+```text
+sell-shop-SPU/
+├── admin/              # Bảng quản trị và Page Editor
+├── chatbot/            # Node.js chatbot proxy và tests
+├── controller/         # Xử lý request
+├── helper/             # Tiện ích dùng chung
+├── install/            # SQL schema và script setup
+├── model/              # Truy cập dữ liệu, nghiệp vụ
+├── public/              # CSS, JavaScript, hình ảnh và dữ liệu trang
+├── template/            # Layout và giao diện dùng chung
+├── tests/               # Kiểm thử PHP
+├── vnpay_php/           # Tích hợp VNPay
+├── Dockerfile
+├── docker-compose.yml
+└── run.bat
+```
+
+## Bảo mật và triển khai
+
+- Các giá trị mặc định trong `docker-compose.yml` chỉ dành cho máy local. Thay mật khẩu database trước khi triển khai.
+- Lưu Gemini key, VNPay secret và SMTP App Password trong cấu hình bảo mật ngoài web root; không commit secrets.
+- Dùng HTTPS cho môi trường public; kiểm tra URL callback VNPay và giới hạn CORS chatbot theo domain triển khai.
+- Sao lưu database và Docker volumes định kỳ. Kiểm tra quyền upload, quyền truy cập admin, CSRF và việc escape dữ liệu trước khi triển khai.
+- Luồng thanh toán, voucher và quyền truy cập phải được xác minh ở server; không tin các giá trị tính toán từ trình duyệt.
+
+## Tài liệu liên quan
+
+- [Hướng dẫn chatbot](chatbot/README.md)
+- [Hướng dẫn VNPay](vnpay_php/README.md)
+- [Thiết lập thống kê](STATISTIC_SETUP.md)
+- [Hướng dẫn Redis](redis/README.md)
 
