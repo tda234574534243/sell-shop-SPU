@@ -38,7 +38,7 @@ This keeps responsibilities separated: PHP accesses DB, Node handles model calls
 ## Environment variables (.env)
 - `GEMINI_API_KEY` — optional fallback API key for the provider
 - `CHATBOT_SECRET_FILE` — optional absolute path to the server-only JSON file managed by the admin settings page; configure the same path for PHP and Node.js
-- `GEMINI_MODEL` — model id to use (default: `gemini-3.8-flash`)
+- `GEMINI_MODEL` — model id to use (default: `gemini-3.5-flash-lite`, Google's stable low-latency model optimized for speed and cost; see [Choosing a model](https://ai.google.dev/gemini-api/docs/choosing-a-model))
 - `PORT` — Node server port (default `3000`)
 - `HOST` — bind address (default `0.0.0.0`; use `127.0.0.1` for local-only access)
 - `PRODUCTS_API_URL` — full URL to `get_products.php`
@@ -62,7 +62,7 @@ npm install
 2. Create or update `.env` with the model and optional fallback key. Example:
 ```text
 GEMINI_API_KEY=YOUR_KEY_HERE
-GEMINI_MODEL=gemini-3.8-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 PORT=3000
 PRODUCTS_API_URL=http://localhost/sell-shop-SPU/chatbot/get_products.php
 NODE_ENV=development
