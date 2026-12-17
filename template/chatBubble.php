@@ -4,65 +4,106 @@ $chatbotSettings = chatbot_load_settings();
 ?>
 <?php /* Chat bubble UI using Tailwind CSS */ ?>
 <style>
-    /* Expanded chat window styling */
-    #chatWindow.chat-expanded{
-        width: calc(100vw - 48px) !important;
-        right: 24px !important;
-        bottom: 24px !important;
-        max-height: calc(100vh - 48px) !important;
-        height: calc(100vh - 48px) !important;
-        border-radius: 12px !important;
+    #chatWindow {
+        width: min(390px, calc(100vw - 32px));
+        height: min(640px, calc(100vh - 112px));
+        height: min(640px, calc(100dvh - 112px));
+        max-height: none;
+        right: 16px;
+        bottom: 84px;
+        border: 1px solid rgb(71 85 105 / 0.7);
     }
-    #chatWindow .chat-messages-full{
-        height: calc(100% - 144px) !important;
+    #chatWindow.chat-expanded {
+        width: calc(100vw - 32px);
+        height: calc(100vh - 32px);
+        height: calc(100dvh - 32px);
+        max-height: none;
+        right: 16px;
+        bottom: 16px;
+        border-radius: 16px;
+    }
+    #chatMessages {
+        scrollbar-width: thin;
+        scrollbar-color: #475569 transparent;
+    }
+    #chatMessages::-webkit-scrollbar {
+        width: 6px;
+    }
+    #chatMessages::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 999px;
+    }
+    @media (max-width: 480px) {
+        #chatWindow {
+            right: 12px;
+            bottom: 76px;
+            width: calc(100vw - 24px);
+            height: min(620px, calc(100vh - 96px));
+            height: min(620px, calc(100dvh - 96px));
+        }
+        #chatWindow.chat-expanded {
+            right: 8px;
+            bottom: 8px;
+            width: calc(100vw - 16px);
+            height: calc(100vh - 16px);
+            height: calc(100dvh - 16px);
+        }
     }
 </style>
 
 <div id="chatLauncher" class="fixed right-4 bottom-4 z-50 flex items-end gap-3 touch-none cursor-grab" style="touch-action:none;">
-    <div>
-        <button id="openChatBtn" class="bg-gradient-to-r from-indigo-600 to-indigo-500 text-white p-3 rounded-full shadow-md hover:scale-105 transform transition-transform focus:outline-none" title="Chat tư vấn" aria-label="Mở chat">
-            <i class="fas fa-robot" aria-hidden="true"></i>
-        </button>
-    </div>
-    <div>
-        <a id="openZaloBtn" href="https://zalo.me/0917337576" target="_blank" rel="noopener noreferrer" title="Chat qua Zalo">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Icon_of_Zalo.svg" alt="Zalo" style="width:46px;height:46px;border-radius:8px;box-shadow:0 6px 12px rgba(0,0,0,0.12);display:block;">
-        </a>
-    </div>
+    <button id="openChatBtn" type="button" class="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-950/30 transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 focus:ring-offset-slate-950" title="Chat tư vấn" aria-label="Mở chat" aria-controls="chatWindow" aria-expanded="false">
+        <i class="fas fa-robot text-lg" aria-hidden="true"></i>
+    </button>
+    <a id="openZaloBtn" class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400" href="https://zalo.me/0917337576" target="_blank" rel="noopener noreferrer" title="Chat qua Zalo" aria-label="Chat qua Zalo">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Icon_of_Zalo.svg" alt="" class="h-full w-full">
+    </a>
 </div>
 
-<div id="chatWindow" class="hidden fixed right-4 bottom-20 w-80 max-w-[calc(100vw-36px)] max-h-[70vh] z-50 rounded-xl shadow-2xl overflow-hidden font-sans bg-slate-900 text-slate-100" aria-hidden="true">
-    <div id="chatHeader" class="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-indigo-700 to-indigo-600 text-white" style="touch-action:none; cursor:grab;">
-        <span class="w-9 h-9 rounded-md ring-1 ring-white/10 flex-shrink-0 bg-slate-800 flex items-center justify-center text-indigo-200" aria-hidden="true"><i class="fas fa-robot"></i></span>
-        <div class="flex-1 min-w-0">
-            <div class="truncate">
-                <div class="font-semibold text-sm leading-5 truncate">Trợ lý mua hàng</div>
-                <div class="text-xs text-white/80 truncate">Gợi ý & hỗ trợ chọn sản phẩm</div>
+<section id="chatWindow" class="hidden fixed z-50 flex flex-col overflow-hidden rounded-2xl bg-slate-950 font-sans text-slate-100 shadow-2xl shadow-slate-950/50" role="dialog" aria-labelledby="chatTitle" aria-hidden="true">
+    <header id="chatHeader" class="shrink-0 space-y-3 bg-gradient-to-br from-indigo-700 via-indigo-700 to-violet-700 px-4 py-3 text-white" style="touch-action:none; cursor:grab;">
+        <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/10 text-indigo-100 ring-1 ring-white/15" aria-hidden="true"><i class="fas fa-robot"></i></span>
+            <div class="min-w-0 flex-1">
+                <h2 id="chatTitle" class="truncate text-sm font-semibold leading-5">Trợ lý mua hàng</h2>
+                <p class="truncate text-xs text-indigo-100/90">Gợi ý & hỗ trợ chọn sản phẩm</p>
             </div>
-        </div>
-        <div class="flex items-center gap-2">
-            <div id="chatTabs" role="tablist" class="flex gap-1 mr-1">
-                <button id="tabChat" role="tab" class="px-3 py-1 text-xs rounded-full bg-white/10 hover:bg-white/20">Chat</button>
-                <button id="tabHistory" role="tab" class="px-3 py-1 text-xs rounded-full bg-white/5 hover:bg-white/20">Lịch sử</button>
-            </div>
-            <button id="newChatBtn" class="p-2 rounded-full bg-white/6 hover:bg-white/10 text-white text-xs" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
-                <i class="fas fa-plus"></i>
-            </button>
-            <button id="toggleSizeBtn" class="p-2 rounded-full bg-white/6 hover:bg-white/10 text-white text-sm" title="Phóng to/Thu nhỏ" aria-pressed="false" aria-label="Phóng to khung chat">
+            <button id="toggleSizeBtn" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/60" title="Phóng to khung chat" aria-pressed="false" aria-label="Phóng to khung chat">
                 <i class="fas fa-expand-alt" aria-hidden="true"></i>
             </button>
-            <button id="closeChatBtn" class="p-2 rounded-full bg-white/6 hover:bg-white/10 text-white text-sm" aria-label="Đóng cửa sổ chat">
+            <button id="closeChatBtn" type="button" class="flex h-9 w-9 items-center justify-center rounded-lg text-white/90 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-white/60" aria-label="Đóng cửa sổ chat">
                 <i class="fas fa-times" aria-hidden="true"></i>
             </button>
         </div>
+        <div class="flex items-center justify-between gap-3">
+            <div id="chatTabs" class="flex rounded-lg bg-black/15 p-1" role="tablist" aria-label="Nội dung trò chuyện">
+                <button id="tabChat" type="button" role="tab" aria-selected="true" class="rounded-md bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/20">Trò chuyện</button>
+                <button id="tabHistory" type="button" role="tab" aria-selected="false" class="rounded-md px-3 py-1.5 text-xs font-medium text-indigo-100 transition hover:bg-white/10 hover:text-white">Lịch sử</button>
+            </div>
+            <button id="newChatBtn" type="button" class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-indigo-50 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/60" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                <span>Chat mới</span>
+            </button>
+        </div>
+    </header>
+    <div id="chatMessages" class="min-h-0 flex-1 overflow-y-auto bg-slate-950 p-4" role="log" aria-live="polite" aria-relevant="additions text" tabindex="0">
+        <div data-chat-welcome class="flex h-full flex-col items-center justify-center px-3 py-6 text-center">
+            <span class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/15 text-2xl text-indigo-300 ring-1 ring-indigo-400/20" aria-hidden="true"><i class="fas fa-wand-magic-sparkles"></i></span>
+            <p class="text-sm font-semibold text-slate-100">Xin chào! Mình có thể giúp gì?</p>
+            <p class="mt-2 max-w-xs text-xs leading-5 text-slate-400">Hãy hỏi mình để được tư vấn và tìm sản phẩm phù hợp.</p>
+        </div>
     </div>
-    <div id="chatMessages" class="p-3 bg-slate-900 h-80 overflow-auto" role="log" aria-live="polite"></div>
-    <div class="composer flex gap-2 items-center px-3 py-3 bg-slate-800 border-t border-slate-700">
-        <input id="chatInput" class="flex-1 px-3 py-2 text-sm bg-slate-700 text-slate-100 border border-slate-700 rounded-xl focus:outline-none" placeholder="Bạn cần tư vấn gì?" aria-label="Nhập câu hỏi" />
-        <button id="chatSendBtn" class="bg-gradient-to-r from-indigo-600 to-indigo-500 text-white px-4 py-2 rounded-xl text-sm">Gửi</button>
+    <div class="composer shrink-0 border-t border-slate-800 bg-slate-900 p-3">
+        <div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 p-1.5 transition focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500/20">
+            <input id="chatInput" type="text" class="min-w-0 flex-1 bg-transparent px-2 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500" placeholder="Nhập câu hỏi của bạn..." aria-label="Nhập câu hỏi" autocomplete="off">
+            <button id="chatSendBtn" type="button" class="inline-flex h-10 flex-shrink-0 items-center gap-2 rounded-lg bg-indigo-500 px-3 text-sm font-medium text-white transition hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:cursor-not-allowed disabled:opacity-50" aria-label="Gửi tin nhắn">
+                <span>Gửi</span>
+                <i class="fas fa-paper-plane text-xs" aria-hidden="true"></i>
+            </button>
+        </div>
+        <p class="mt-2 text-center text-[11px] text-slate-500"><i class="fas fa-shield-alt mr-1" aria-hidden="true"></i>Thông tin chỉ mang tính gợi ý.</p>
     </div>
-    <div class="text-xs text-slate-400 px-3 py-2">Ghi chú: Thông tin chỉ mang tính gợi ý.</div>
-</div>
+</section>
 
 <script>
 window.CHATBOT_API_URL = <?= json_encode($chatbotSettings['chat_api_url'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -76,6 +117,7 @@ const openBtn = document.getElementById('openChatBtn');
 const closeBtn = document.getElementById('closeChatBtn');
 const chatWindow = document.getElementById('chatWindow');
 const chatMessages = document.getElementById('chatMessages');
+const chatWelcomeMarkup = chatMessages.innerHTML;
 const chatInput = document.getElementById('chatInput');
 const chatSendBtn = document.getElementById('chatSendBtn');
 const tabChat = document.getElementById('tabChat');
@@ -84,23 +126,29 @@ const newChatBtn = document.getElementById('newChatBtn');
 const toggleSizeBtn = document.getElementById('toggleSizeBtn');
 const composerEl = document.querySelector('.composer');
 
-openBtn.addEventListener('click', ()=>{ chatWindow.classList.remove('hidden'); chatWindow.setAttribute('aria-hidden','false'); chatInput.focus(); });
-closeBtn.addEventListener('click', ()=>{ chatWindow.classList.add('hidden'); chatWindow.setAttribute('aria-hidden','true'); });
+openBtn.addEventListener('click', ()=>{
+    chatWindow.classList.remove('hidden');
+    chatWindow.setAttribute('aria-hidden','false');
+    openBtn.setAttribute('aria-expanded','true');
+    chatInput.focus();
+});
+closeBtn.addEventListener('click', ()=>{
+    chatWindow.classList.add('hidden');
+    chatWindow.setAttribute('aria-hidden','true');
+    openBtn.setAttribute('aria-expanded','false');
+    openBtn.focus();
+});
 
 if (toggleSizeBtn){
     toggleSizeBtn.addEventListener('click', ()=>{
         const expanded = chatWindow.classList.toggle('chat-expanded');
         toggleSizeBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+        toggleSizeBtn.setAttribute('aria-label', expanded ? 'Thu nhỏ khung chat' : 'Phóng to khung chat');
+        toggleSizeBtn.setAttribute('title', expanded ? 'Thu nhỏ khung chat' : 'Phóng to khung chat');
         const icon = toggleSizeBtn.querySelector('i');
         if (icon){
             icon.classList.toggle('fa-expand-alt', !expanded);
             icon.classList.toggle('fa-compress-alt', expanded);
-        }
-        // when expanded, ensure messages area grows
-        if (expanded) {
-            chatMessages.classList.add('chat-messages-full');
-        } else {
-            chatMessages.classList.remove('chat-messages-full');
         }
     });
 }
@@ -205,12 +253,19 @@ if (chatWindow){
 }
 
 function setActiveTab(t){
-    if (t === 'history'){
-        tabHistory.classList.add('bg-white/20'); tabChat.classList.remove('bg-white/20');
+    const showHistory = t === 'history';
+    tabHistory.setAttribute('aria-selected', showHistory ? 'true' : 'false');
+    tabChat.setAttribute('aria-selected', showHistory ? 'false' : 'true');
+    tabHistory.classList.toggle('bg-white/15', showHistory);
+    tabHistory.classList.toggle('text-white', showHistory);
+    tabHistory.classList.toggle('text-indigo-100', !showHistory);
+    tabChat.classList.toggle('bg-white/15', !showHistory);
+    tabChat.classList.toggle('text-white', !showHistory);
+    tabChat.classList.toggle('text-indigo-100', showHistory);
+    if (showHistory){
         composerEl.classList.add('hidden');
         loadHistory(true);
     } else {
-        tabChat.classList.add('bg-white/20'); tabHistory.classList.remove('bg-white/20');
         composerEl.classList.remove('hidden');
     }
 }
@@ -220,7 +275,7 @@ tabChat.addEventListener('click', ()=> setActiveTab('chat'));
 
 newChatBtn.addEventListener('click', ()=>{
     window.CHAT_SESSION_ID = (function(){ const a = new Uint8Array(12); window.crypto.getRandomValues(a); return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join(''); })();
-    chatMessages.innerHTML = '';
+    chatMessages.innerHTML = chatWelcomeMarkup;
     setActiveTab('chat');
     chatInput.focus();
 });
@@ -230,37 +285,58 @@ function escapeHtml(s){
 }
 
 function linkify(text){
-    return text.replace(/(https?:\/\/[^\s]+)/g, (m)=>`<a href="${m}" target="_blank" rel="noopener noreferrer" class="underline text-blue-600">${m}</a>`);
+    return text.replace(/(https?:\/\/[^\s]+)/g, (m)=>`<a href="${m}" target="_blank" rel="noopener noreferrer" class="underline text-sky-300 hover:text-sky-200">${m}</a>`);
+}
+
+function renderInlineMarkup(text){
+    let out = text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+        .replace(/\s*(?:\|\s*)+/g, ' <span class="mx-1 text-slate-500" aria-hidden="true">&middot;</span> ');
+    return linkify(out);
 }
 
 function renderReplyAsHTML(text){
     if (!text) return '';
-    let out = escapeHtml(text);
-    if (/^\s*[-\*]\s+/m.test(out)){
-        out = out.split(/\r?\n/).map(line=>{
-            if (/^\s*[-\*]\s+/.test(line)) return `<li>${line.replace(/^\s*[-\*]\s+/,'')}</li>`;
-            return `<p>${line}</p>`;
-        }).join('');
-        out = `<ul class="pl-4 my-1">${out}</ul>`;
-    } else {
-        out = out.replace(/\r?\n/g,'<br>');
+    const lines = escapeHtml(text).split(/\r?\n/);
+    const blocks = [];
+    let listItems = [];
+
+    function flushList(){
+        if (!listItems.length) return;
+        blocks.push(`<ul class="my-2 list-disc space-y-1 pl-5">${listItems.map(item => `<li>${renderInlineMarkup(item)}</li>`).join('')}</ul>`);
+        listItems = [];
     }
-    out = linkify(out);
-    return out;
+
+    for (const line of lines){
+        const item = line.match(/^\s*[-*]\s+(.+)$/);
+        if (item){
+            listItems.push(item[1]);
+        } else {
+            flushList();
+            if (line.trim()) blocks.push(`<p class="my-1">${renderInlineMarkup(line)}</p>`);
+        }
+    }
+    flushList();
+    return blocks.join('');
 }
 
 function appendMessage(who, text){
     const div = document.createElement('div');
     div.className = 'flex gap-2 mb-3 ' + (who==='user' ? 'justify-end items-end' : 'justify-start items-start');
-    const avatar = document.createElement('div'); avatar.className = 'w-8 h-8 rounded-full flex-shrink-0';
+    const avatar = document.createElement('div');
+    avatar.className = 'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs';
+    avatar.setAttribute('aria-hidden', 'true');
     const bubble = document.createElement('div'); bubble.className = 'px-3 py-2 rounded-xl max-w-[78%] text-sm';
 
     if (who === 'user'){
         avatar.style.background = 'linear-gradient(90deg,#4f46e5,#6366f1)';
+        avatar.innerHTML = '<i class="fas fa-user text-white"></i>';
         bubble.classList.add('bg-gradient-to-r','from-indigo-600','to-indigo-500','text-white','rounded-br-sm');
         bubble.textContent = text;
     } else {
-        avatar.style.background = '#0f1724';
+        avatar.classList.add('bg-indigo-500/15', 'text-indigo-300', 'ring-1', 'ring-indigo-400/20');
+        avatar.innerHTML = '<i class="fas fa-robot"></i>';
         bubble.classList.add('bg-slate-800','text-slate-100','ring','ring-slate-700');
         bubble.innerHTML = renderReplyAsHTML(text);
     }
@@ -311,8 +387,9 @@ openBtn.addEventListener('click', ()=>{
 
 function makeTypingElement(){
     const div = document.createElement('div'); div.className='flex gap-2 mb-3 justify-start items-start';
-    const avatar = document.createElement('div'); avatar.className='w-8 h-8 rounded-full flex-shrink-0'; avatar.style.background='#e6eef6';
-    const bubble = document.createElement('div'); bubble.className='px-3 py-2 rounded-xl max-w-[78%] text-sm bg-gray-100';
+    const avatar = document.createElement('div'); avatar.className='flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-xs text-indigo-300 ring-1 ring-indigo-400/20'; avatar.setAttribute('aria-hidden', 'true');
+    avatar.innerHTML = '<i class="fas fa-robot"></i>';
+    const bubble = document.createElement('div'); bubble.className='px-3 py-2 rounded-xl max-w-[78%] text-sm bg-slate-800 ring-1 ring-slate-700';
     const typing = document.createElement('span'); typing.className='inline-flex gap-1';
     typing.innerHTML = '<span class="w-2 h-2 bg-slate-500 rounded-full animate-bounce"></span><span class="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style="animation-delay:.12s"></span><span class="w-2 h-2 bg-slate-500 rounded-full animate-bounce" style="animation-delay:.24s"></span>';
     bubble.appendChild(typing);
@@ -322,6 +399,8 @@ function makeTypingElement(){
 
 async function sendMessage(){
     const v = chatInput.value.trim(); if(!v) return;
+    const welcome = chatMessages.querySelector('[data-chat-welcome]');
+    if (welcome) welcome.remove();
     appendMessage('user', v);
     chatInput.value='';
 
