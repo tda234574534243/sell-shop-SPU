@@ -14,14 +14,16 @@ Lightweight chatbot proxy that connects the frontend chat bubble to a generative
   - receives POST `/api/chat` with `{ message }` JSON
   - fetches product context from `chatbot/get_products.php`
   - builds a prompt (system + product list + user message)
-  - calls the configured generative model via the `@google/genai` SDK (or provider REST fallback)
+  - calls the configured generative model via the `@google/genai` SDK
   - returns `{ reply }` JSON to the client
-- PHP endpoint: `chatbot/get_products.php` — returns a JSON array of product summaries (MaSP, TenSP, MoTa) for prompt context.
+- PHP endpoints: `chatbot/get_products.php` returns product summaries; `get_history.php` and `save_history.php` read and write signed-in users' chat history in the application's MySQL database.
 
-This keeps responsibilities separated: PHP accesses DB, Node handles model calls and secrets.
+PHP owns user sessions and history persistence; Node handles model calls and API secrets. MongoDB is not used.
 
 ## Files
 - `server.js` — main Node proxy
+- `../helper/chatbot_history.php` — MySQL connection and history table setup
+- `get_history.php`, `save_history.php` — authenticated history API endpoints
 - `.env` — environment variables (not committed; a template is included)
 - `get_products.php` — product-list endpoint
 - `template/chatBubble.php` — UI included into `template/footer.php`
@@ -43,13 +45,15 @@ This keeps responsibilities separated: PHP accesses DB, Node handles model calls
 - `HOST` — bind address (default `0.0.0.0`; use `127.0.0.1` for local-only access)
 - `PRODUCTS_API_URL` — full URL to `get_products.php`
 - `CHATBOT_CHAT_API_URL` — optional default chat endpoint shown in the admin settings page
-- `CHATBOT_HISTORY_API_URL` — optional default history endpoint used by the PHP proxy
 - `NODE_ENV` — `development` or `production`
 - `MAX_PRODUCTS_CONTEXT` — max number of products to include in prompt (default 30)
 
 There is a `.env` file in the folder with placeholders — set `GEMINI_MODEL` and, optionally, `GEMINI_API_KEY`.
 
-At **Admin → Cài đặt chatbot**, an administrator can configure the chat/history URLs and enter, replace, or remove the Gemini API key. The key is stored in a JSON file outside the web root and is never returned to the browser. The Node service reads the file on each request, so key changes take effect without restarting Node. If no admin-managed key is saved, Node falls back to `GEMINI_API_KEY`.
+At **Admin → Cài đặt chatbot**, an administrator can configure the chat API URL and enter, replace, or remove the Gemini API key. The key is stored in a JSON file outside the web root and is never returned to the browser. The Node service reads the file on each request, so key changes take effect without restarting Node. If no admin-managed key is saved, Node falls back to `GEMINI_API_KEY`.
+
+The history endpoints require a signed-in website session. Chat exchanges are stored in the `chatbot_history` MySQL table and the table is created automatically when the history API is first used. The history tab lists separate sessions by latest activity and opens each session independently. Guest chats are not persisted.
+Existing history stored in MongoDB is not migrated automatically.
 
 By default, PHP and Node use a file named `sell-shop-spu-chatbot-secret.json` in their system temporary directory. For deployment, configure `CHATBOT_SECRET_FILE` to the same persistent absolute path outside the web root in both services, especially if their temporary directories differ or may be cleaned. On Unix, the key file is written with mode `0640`; use a restricted shared group for PHP and Node, and ensure the parent directory is not accessible to other users. On Windows, use ACLs to restrict access to the service accounts.
 

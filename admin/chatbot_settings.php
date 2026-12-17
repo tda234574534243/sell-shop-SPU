@@ -44,20 +44,6 @@ $hasSavedApiKey = chatbot_has_saved_api_key();
                             </div>
 
                             <div class="mb-3">
-                                <label for="history_api_url" class="form-label">URL API lịch sử chat</label>
-                                <input
-                                    type="url"
-                                    id="history_api_url"
-                                    name="history_api_url"
-                                    class="form-control"
-                                    value="<?= htmlspecialchars($config['history_api_url'], ENT_QUOTES, 'UTF-8') ?>"
-                                    placeholder="https://chat.example.com/api/history"
-                                    required
-                                >
-                                <small class="text-muted">Endpoint này được PHP gọi ở phía máy chủ để tải lịch sử chat.</small>
-                            </div>
-
-                            <div class="mb-3">
                                 <label for="gemini_api_key" class="form-label">Gemini API key</label>
                                 <input
                                     type="password"
@@ -88,6 +74,7 @@ $hasSavedApiKey = chatbot_has_saved_api_key();
                                 <?= $hasSavedApiKey
                                     ? 'Gemini API key đã được cấu hình trong admin.'
                                     : 'Chưa lưu key trong admin. Nếu Node.js có biến môi trường <code>GEMINI_API_KEY</code>, chatbot vẫn có thể dùng key đó.' ?>
+                                Lịch sử chat của người dùng đã đăng nhập được lưu trong cơ sở dữ liệu MySQL của cửa hàng.
                                 Mặc định key được lưu ngoài thư mục web, không lưu cùng cấu hình URL. Với deploy, nên đặt
                                 <code>CHATBOT_SECRET_FILE</code> thành đường dẫn tuyệt đối, bền vững và ngoài web root,
                                 dùng chung cho PHP và Node.js.

@@ -140,9 +140,7 @@ function chatbot_clear_saved_api_key()
 function chatbot_load_settings()
 {
     $settings = [
-        'chat_api_url' => getenv('CHATBOT_CHAT_API_URL') ?: 'http://localhost:3000/api/chat',
-        'history_api_url' => getenv('CHATBOT_HISTORY_API_URL')
-            ?: (getenv('CHATBOT_API_URL') ?: 'http://localhost:3000/api/history')
+        'chat_api_url' => getenv('CHATBOT_CHAT_API_URL') ?: 'http://localhost:3000/api/chat'
     ];
     $path = chatbot_settings_path();
 
@@ -162,7 +160,7 @@ function chatbot_load_settings()
 
     $settings = array_merge($settings, $savedSettings);
     $settings['chat_api_url'] = chatbot_validate_api_url($settings['chat_api_url'], 'URL API chat');
-    $settings['history_api_url'] = chatbot_validate_api_url($settings['history_api_url'], 'URL API lịch sử');
+    unset($settings['history_api_url']);
 
     return $settings;
 }
@@ -204,11 +202,10 @@ function chatbot_validate_api_url($url, $fieldName)
     return $url;
 }
 
-function chatbot_save_settings($chatApiUrl, $historyApiUrl)
+function chatbot_save_settings($chatApiUrl)
 {
     $settings = [
-        'chat_api_url' => chatbot_validate_api_url($chatApiUrl, 'URL API chat'),
-        'history_api_url' => chatbot_validate_api_url($historyApiUrl, 'URL API lịch sử')
+        'chat_api_url' => chatbot_validate_api_url($chatApiUrl, 'URL API chat')
     ];
     $json = json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     if ($json === false || file_put_contents(chatbot_settings_path(), $json . PHP_EOL, LOCK_EX) === false) {

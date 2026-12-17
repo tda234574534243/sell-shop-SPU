@@ -9,6 +9,7 @@ DROP TABLE IF EXISTS `HoaDon`;
 DROP TABLE IF EXISTS `Cart`;
 DROP TABLE IF EXISTS `Vouchers`;
 DROP TABLE IF EXISTS `Products`;
+DROP TABLE IF EXISTS `chatbot_history`;
 DROP TABLE IF EXISTS `Account`;
 
 -- Account table (MaLV kept for compatibility)
@@ -22,6 +23,20 @@ CREATE TABLE IF NOT EXISTS `Account` (
   `DiaChi` VARCHAR(100) NOT NULL,
   `MaLV` INT(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Chatbot conversation history for authenticated users
+CREATE TABLE IF NOT EXISTS `chatbot_history` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `session_id` VARCHAR(64) NOT NULL,
+  `user_id` INT(6) UNSIGNED NOT NULL,
+  `role` ENUM('user', 'bot') NOT NULL,
+  `message` MEDIUMTEXT NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_chatbot_history_user_id_id` (`user_id`, `id`),
+  INDEX `idx_chatbot_history_session_id` (`user_id`, `session_id`, `id`),
+  CONSTRAINT `fk_chatbot_history_user`
+    FOREIGN KEY (`user_id`) REFERENCES `Account` (`MaTK`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Products table (add Sold column used by application)
 CREATE TABLE IF NOT EXISTS `Products` (

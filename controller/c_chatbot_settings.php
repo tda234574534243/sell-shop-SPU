@@ -26,18 +26,15 @@ if (
 require_once __DIR__ . '/../helper/chatbot_settings.php';
 
 try {
-    if (!is_string($_POST['chat_api_url'] ?? null) || !is_string($_POST['history_api_url'] ?? null)) {
-        throw new InvalidArgumentException('Các URL API phải là chuỗi hợp lệ.');
+    if (!is_string($_POST['chat_api_url'] ?? null)) {
+        throw new InvalidArgumentException('URL API chat phải là chuỗi hợp lệ.');
     }
 
     $postedApiKey = $_POST['gemini_api_key'] ?? '';
     $apiKey = chatbot_validate_api_key($postedApiKey);
     $clearApiKey = ($_POST['clear_gemini_api_key'] ?? '') === '1';
 
-    chatbot_save_settings(
-        $_POST['chat_api_url'],
-        $_POST['history_api_url']
-    );
+    chatbot_save_settings($_POST['chat_api_url']);
 
     if ($clearApiKey && $apiKey === '') {
         chatbot_clear_saved_api_key();

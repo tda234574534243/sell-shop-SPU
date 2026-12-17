@@ -69,8 +69,7 @@ test('chat endpoint reports missing API key without calling Gemini', async () =>
   assert.equal((await response.json()).error, 'api_key_missing');
 });
 
-test('history endpoint reports unavailable storage', async () => {
+test('history is handled by the PHP application, not the Node proxy', async () => {
   const response = await fetch(`${baseUrl}/api/history?session_id=test-session`);
-  assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), { error: 'mongo_unavailable' });
+  assert.equal(response.status, 404);
 });
