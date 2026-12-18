@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/helper/email_verification.php';
+$emailVerificationRequired = email_verification_is_required();
+?>
 <!doctype html>
 <html lang="vi">
 <head>
@@ -26,6 +30,11 @@
             <img src="./media/image/other/logo.png" alt="logo" class="w-16 h-16 mx-auto mb-3" onerror="this.style.display='none'">
             <h1 class="font-montserrat text-3xl font-bold bg-gradient-to-r from-indigo-400 to-rose-400 bg-clip-text text-transparent mb-1">Sup3rDup3r</h1>
             <p class="text-slate-400 text-sm">Tạo tài khoản mới</p>
+            <p class="text-slate-400 text-xs mt-2">
+                <?= $emailVerificationRequired
+                    ? 'Tài khoản cần xác thực qua email trước khi đăng nhập.'
+                    : 'Bạn có thể đăng nhập ngay sau khi tạo tài khoản.' ?>
+            </p>
         </div>
 
         <!-- Sign Up Form -->

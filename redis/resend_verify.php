@@ -7,6 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/redis_helper.php';
 require_once __DIR__ . '/email_helper.php';
 require_once __DIR__ . '/../model/m_account.php';
+require_once __DIR__ . '/../helper/email_verification.php';
 
 function redirectFromResendVerification($message, $type, $email = null)
 {
@@ -26,6 +27,10 @@ function redirectFromResendVerification($message, $type, $email = null)
     exit;
 }
 
+if (!email_verification_is_required()) {
+    redirectFromResendVerification('Xác thực email hiện đang tắt; bạn có thể đăng nhập bình thường.', 'success');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $email = trim($_GET['email'] ?? '');
 } else {
@@ -36,10 +41,16 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     redirectFromResendVerification('Email không hợp lệ.', 'error');
 }
 
+email_get_app_base_url();
+
 $acc = new M_account();
 $res = $acc->findAccountByEmail($email);
 if (!$res || $res->num_rows == 0) {
     redirectFromResendVerification('Không tìm thấy tài khoản với email này.', 'error');
+}
+$account = $res->fetch_assoc();
+if (array_key_exists('Verified', $account) && (int)$account['Verified'] === 1) {
+    redirectFromResendVerification('Email này đã được xác thực.', 'success', $email);
 }
 
 $token = bin2hex(random_bytes(16));
@@ -47,10 +58,7 @@ $rh = new RedisHelper();
 $rh->set('verify:' . $token, $email, 60*60*24);
 
 // build verify url
-$scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
-$basePath = dirname(dirname($_SERVER['SCRIPT_NAME']));
-$verifyUrl = $scheme . '://' . $host . rtrim($basePath, '/') . '/redis/verify.php?token=' . $token;
+$verifyUrl = email_build_verification_url($token);
 
 $subject = 'Xác thực email của bạn';
 $body = "<p>Xin chào,</p><p>Vui lòng bấm vào liên kết sau để xác thực email của bạn:</p><p><a href=\"{$verifyUrl}\">Xác thực email</a></p><p>Liên kết có hiệu lực 24 giờ.</p>";

@@ -1,6 +1,7 @@
 <?php
 require('../model/m_account.php');
 if (file_exists(__DIR__ . '/../helper/logger.php')) require_once __DIR__ . '/../helper/logger.php';
+require_once __DIR__ . '/../helper/email_verification.php';
 
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
@@ -12,6 +13,7 @@ $sdt = trim($_POST['SDT'] ?? '');
 $diaChi = trim($_POST['DiaChi'] ?? '');
 $password = trim($_POST['password'] ?? '');
 $confirmPassword = trim($_POST['confirnPassword'] ?? '');
+$verificationRequired = email_verification_is_required();
 
 
 
@@ -19,6 +21,10 @@ $confirmPassword = trim($_POST['confirnPassword'] ?? '');
 if ($password !== $confirmPassword) {
     header("Location: ../signUp.php?error=passwordmismatch");
     exit();
+}
+
+if ($verificationRequired) {
+    email_get_app_base_url();
 }
 
 $acc = new M_account();
@@ -46,17 +52,18 @@ if ($acc->isUserExist($email, $sdt)) {
 }
 
 // Thêm tài khoản
-if ($acc->insertAccount($tenTK, $email, $sdt, $diaChi, $password)) {
-    $stmtSet = $conn->prepare("UPDATE Account SET Verified = 0 WHERE Email = ?");
-    if (!$stmtSet) {
-        error_log('Signup verification status update failed: ' . $conn->error);
-        header("Location: ../signUp.php?error=insertfail");
-        exit();
-    }
-    $stmtSet->bind_param('s', $email);
-    if (!$stmtSet->execute()) {
-        error_log('Signup verification status update failed: ' . $stmtSet->error);
-        header("Location: ../signUp.php?error=insertfail");
+if ($acc->insertAccount($tenTK, $email, $sdt, $diaChi, $password, !$verificationRequired)) {
+    if (!$verificationRequired) {
+        $_SESSION['toast'] = [
+            'title' => 'Tài khoản đã được tạo',
+            'message' => 'Đăng ký thành công. Bạn có thể đăng nhập ngay.',
+            'type' => 'success',
+            'duration' => 5000
+        ];
+        if (function_exists('log_action')) {
+            log_action('INFO', 'New user registered', ['username' => $tenTK, 'email' => $email, 'email_verification_required' => false]);
+        }
+        header('Location: ../signUp.php?message=' . urlencode('Đăng ký thành công. Bạn có thể đăng nhập ngay.') . '&status=success');
         exit();
     }
 
@@ -69,11 +76,7 @@ if ($acc->insertAccount($tenTK, $email, $sdt, $diaChi, $password)) {
     // store email under verify:token for 24 hours
     $rh->set('verify:' . $token, $email, 60*60*24);
 
-    $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? ($_SERVER['SERVER_NAME'] ?? 'localhost');
-    // Build base path to project root (two levels up from controller)
-    $basePath = dirname(dirname($_SERVER['SCRIPT_NAME'])); // e.g. /sell-shop-SPU
-    $verifyUrl = $scheme . '://' . $host . rtrim($basePath, '/') . '/redis/verify.php?token=' . $token;
+    $verifyUrl = email_build_verification_url($token);
 
     $subject = 'Xác thực email của bạn';
     $body = "<p>Xin chào " . htmlspecialchars($tenTK, ENT_QUOTES, 'UTF-8') . ",</p>" .

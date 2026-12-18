@@ -88,6 +88,12 @@ Mở PowerShell hoặc Command Prompt tại thư mục chứa `run.bat`, sau đ�
 
 Script sẽ build các image, khởi động PHP/Apache, MySQL và chatbot, rồi in URL để mở ứng dụng. Website dùng một cổng trống trong khoảng `8080–8090`; chatbot dùng cổng `3000`. Ở lần chạy đầu, MySQL nạp `install/full_schema.sql` vào database mới.
 
+Mặc định Docker Compose dùng cổng `8080`; `run.bat` chọn cổng trống trong khoảng trên. Nếu muốn cố định cổng `8000`, đặt `APP_PORT=8000` trong `.env`. URL dùng trong email và callback được tạo theo `APP_BASE_URL` (mặc định theo `APP_PORT`), tránh liên kết trỏ nhầm sang cổng cũ.
+
+Xác minh email khi đăng ký là tùy chọn trong Docker: mặc định `EMAIL_VERIFICATION_REQUIRED=false` để có thể đăng nhập ngay khi SMTP chưa cấu hình. Bật `EMAIL_VERIFICATION_REQUIRED=true` để bắt buộc xác thực cho tài khoản thường; admin vẫn có thể đăng nhập khi tài khoản cũ chưa xác thực. Khi triển khai public, hãy bật xác minh và cấu hình Gmail SMTP.
+
+Có thể tạo file cấu hình local từ mẫu bằng `Copy-Item .env.example .env`. Để đổi cổng sang `8000`, đặt `APP_PORT=8000` trong `.env` (hoặc `$env:APP_PORT='8000'` trước khi chạy `.\run.bat`); nếu dùng URL public tùy chỉnh, đặt thêm `APP_BASE_URL` đúng theo URL đó.
+
 ### Lệnh hữu ích
 
 ```powershell
@@ -153,7 +159,9 @@ Truy cập <http://localhost/sell-shop-SPU/>. Cấu hình thông tin tài khoả
 
 ### Email
 
-Quản trị viên cấu hình Gmail SMTP tại **Admin → Cài đặt Gmail**. App Password được lưu trong tệp cấu hình bí mật ngoài web root; giới hạn quyền đọc tệp cho tài khoản dịch vụ.
+Quản trị viên cấu hình Gmail SMTP tại **Admin → Cài đặt Gmail**. App Password được lưu trong tệp cấu hình bí mật ngoài web root; giới hạn quyền đọc tệp cho tài khoản dịch vụ. Email xác thực được gửi tới địa chỉ do người đăng ký nhập; Gmail cấu hình trong admin chỉ là địa chỉ gửi.
+
+Đặt `EMAIL_VERIFICATION_REQUIRED=true` trong `.env` để bắt buộc xác thực với tài khoản thường; `false` cho phép đăng nhập ngay. Tài khoản admin không bị khóa bởi cờ xác thực email. `APP_BASE_URL` có thể được đặt rõ ràng, ví dụ `http://localhost:8000/sell-shop-SPU` hoặc domain HTTPS production; nếu bỏ trống, Compose suy ra URL từ `APP_PORT` (mặc định `8080`).
 
 ## Kiểm thử
 
@@ -167,7 +175,7 @@ npm test
 
 ### PHP và database
 
-CI lint toàn bộ file PHP, chạy test chatbot và chạy các bài test PHP với MySQL 8.4 cùng schema riêng. Một số bài test PHP cần database `salespage` đã nạp `install/full_schema.sql`; cấu hình kết nối qua các biến môi trường `DB_*`.
+CI lint toàn bộ file PHP, chạy test chatbot và chạy các bài test PHP với MySQL 8.4 cùng schema riêng. Chính sách xác minh email có thể kiểm tra độc lập bằng `php tests/test_email_verification.php`. Một số bài test PHP cần database `salespage` đã nạp `install/full_schema.sql`; cấu hình kết nối qua các biến môi trường `DB_*`.
 
 > Chỉ chạy các bài test database trên database dùng cho kiểm thử, không chạy trên dữ liệu production.
 

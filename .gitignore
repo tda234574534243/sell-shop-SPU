@@ -1,2 +1,5 @@
 logs/
 chatbot_settings.json
+.env
+.env.*
+!.env.example

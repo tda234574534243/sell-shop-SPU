@@ -80,6 +80,7 @@ jobs:
         run: |
           php tests/test_chatbot_secret_config.php
           php tests/test_email_settings.php
+          php tests/test_email_verification.php
           php tests/test_vnpay_secrets.php
 
       - name: Test voucher, wishlist and VNPay database flows

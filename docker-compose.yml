@@ -38,13 +38,15 @@ services:
       DB_USER: sellshop
       DB_PASSWORD: ${MYSQL_PASSWORD:-sellshop_local}
       DB_NAME: salespage
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:${APP_PORT:-8080}/sell-shop-SPU}
+      EMAIL_VERIFICATION_REQUIRED: ${EMAIL_VERIFICATION_REQUIRED:-false}
       ELASTICSEARCH_URL: http://elasticsearch:9200
       KIBANA_URL: http://127.0.0.1:${KIBANA_PORT:-5601}
       CHATBOT_SECRET_FILE: /var/www/app-secrets/chatbot.json
       EMAIL_SECRET_FILE: /var/www/app-secrets/email.json
       VNPAY_SECRET_FILE: /var/www/app-secrets/vnpay.json
       CHATBOT_CHAT_API_URL: http://localhost:3000/api/chat
-      VNPAY_RETURN_URL: http://localhost:${APP_PORT:-8080}/sell-shop-SPU/vnpay_php/vnpay_return.php
+      VNPAY_RETURN_URL: ${APP_BASE_URL:-http://localhost:${APP_PORT:-8080}/sell-shop-SPU}/vnpay_php/vnpay_return.php
     depends_on:
       db:
         condition: service_healthy

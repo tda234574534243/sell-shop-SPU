@@ -20,6 +20,9 @@ if errorlevel 1 (
     goto failed
 )
 
+if not defined APP_PORT if exist ".env" (
+    for /f "tokens=1,* delims==" %%A in ('findstr /B /C:"APP_PORT=" .env 2^>nul') do set "APP_PORT=%%B"
+)
 if not defined APP_PORT (
     for /f "tokens=2 delims=:" %%P in ('docker compose port app 80 2^>nul') do set "APP_PORT=%%P"
 )

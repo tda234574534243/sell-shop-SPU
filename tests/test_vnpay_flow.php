@@ -6,6 +6,8 @@ chdir(__DIR__ . '/..');
 putenv('VNPAY_TMN_CODE=TESTCODE');
 putenv('VNPAY_HASH_SECRET=local-test-secret');
 putenv('VNPAY_RETURN_URL');
+$previousAppBaseUrl = getenv('APP_BASE_URL');
+putenv('APP_BASE_URL');
 $testSecretFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'vnpay-flow-secret-' . bin2hex(random_bytes(8)) . '.json';
 $previousSecretFile = getenv('VNPAY_SECRET_FILE');
 putenv('VNPAY_SECRET_FILE=' . $testSecretFile);
@@ -84,8 +86,8 @@ $signedResponse = $sample + [
 ];
 assertVnpay('valid signed response verifies', VnpayLibrary::verifySignature($signedResponse, $secret), $failures);
 assertVnpay(
-    'local return URL uses the active PHP server port',
-    $vnp_Returnurl === 'http://127.0.0.1:8000/sell-shop-SPU/vnpay_php/vnpay_return.php',
+    'local return URL matches the default application port',
+    $vnp_Returnurl === 'http://127.0.0.1:8080/sell-shop-SPU/vnpay_php/vnpay_return.php',
     $failures
 );
 $tampered = $signedResponse;
@@ -187,6 +189,11 @@ try {
     $invoice->close();
     if (file_exists($testSecretFile)) {
         unlink($testSecretFile);
+    }
+    if ($previousAppBaseUrl === false) {
+        putenv('APP_BASE_URL');
+    } else {
+        putenv('APP_BASE_URL=' . $previousAppBaseUrl);
     }
     if ($previousSecretFile === false) {
         putenv('VNPAY_SECRET_FILE');

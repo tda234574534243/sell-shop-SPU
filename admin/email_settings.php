@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/_bootstrap.php';
 require_once __DIR__ . '/../helper/email_settings.php';
+require_once __DIR__ . '/../helper/email_verification.php';
 
 if (empty($_SESSION['email_settings_csrf'])) {
     $_SESSION['email_settings_csrf'] = bin2hex(random_bytes(32));
@@ -9,6 +10,7 @@ if (empty($_SESSION['email_settings_csrf'])) {
 $hasSavedAppPassword = email_has_saved_app_password();
 $hasEnvironmentCredentials = email_has_environment_credentials();
 $gmailAddress = email_get_current_gmail_address();
+$emailVerificationRequired = email_verification_is_required();
 ?>
 <?php include('../template/toastMess.php') ?>
 <?php include "../template/sidebar.php"; ?>
@@ -83,6 +85,12 @@ $gmailAddress = email_get_current_gmail_address();
                                     Chưa cấu hình App Password. Email xác thực và mã OTP sẽ không gửi được.
                                 <?php endif; ?>
                                 Có thể đặt <code>EMAIL_SECRET_FILE</code> thành đường dẫn tuyệt đối, bền vững và ngoài web root khi deploy.
+                            </div>
+                            <div class="alert alert-info mb-0">
+                                Xác minh email khi đăng ký:
+                                <strong><?= $emailVerificationRequired ? 'Bắt buộc với tài khoản thường' : 'Không bắt buộc' ?></strong>.
+                                Có thể đổi bằng <code>EMAIL_VERIFICATION_REQUIRED=true|false</code> trong môi trường rồi khởi động lại ứng dụng.
+                                Tài khoản admin không bị chặn bởi cờ này.
                             </div>
 
                             <div class="d-grid gap-2">

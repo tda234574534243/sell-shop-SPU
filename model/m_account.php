@@ -39,15 +39,16 @@ class M_account extends M_database
         return ($result && $result->num_rows > 0);
     }
 
-    public function insertAccount($tenTK, $email, $phone, $diaChi, $password)
+    public function insertAccount($tenTK, $email, $phone, $diaChi, $password, $verified = true)
     {
         $conn = $this->getConnection();
         $level = 0; // mặc định user
 
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        $verified = $verified ? 1 : 0;
 
-        $stmt = $conn->prepare("INSERT INTO Account (TenTK, Email, SDT, DiaChi, Password, LevelID) VALUES (?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("sssssi", $tenTK, $email, $phone, $diaChi, $passwordHash, $level);
+        $stmt = $conn->prepare("INSERT INTO Account (TenTK, Email, SDT, DiaChi, Password, LevelID, Verified) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("sssssii", $tenTK, $email, $phone, $diaChi, $passwordHash, $level, $verified);
         return $stmt->execute();
     }
 
