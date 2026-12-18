@@ -781,6 +781,57 @@ body.storefront-body {
     resize: vertical;
 }
 
+.storefront-review-file-input {
+    display: block;
+    width: 100%;
+    padding: .7rem;
+    border: 1px dashed rgba(148, 163, 184, .4);
+    border-radius: .8rem;
+    color: #dbe4f2;
+    background: rgba(2, 6, 23, .25);
+}
+
+.storefront-review-file-input::file-selector-button {
+    margin-right: .75rem;
+    padding: .45rem .7rem;
+    border: 0;
+    border-radius: .55rem;
+    color: #fff;
+    background: rgba(99, 102, 241, .65);
+    cursor: pointer;
+}
+
+.storefront-review-image-preview,
+.storefront-review-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.storefront-review-image-preview:empty {
+    display: none;
+}
+
+.storefront-review-image-preview img,
+.storefront-review-images img {
+    display: block;
+    width: 6rem;
+    height: 6rem;
+    border: 1px solid rgba(148, 163, 184, .28);
+    border-radius: .7rem;
+    background: rgba(2, 6, 23, .35);
+    object-fit: cover;
+}
+
+.storefront-review-image-preview img {
+    width: 5rem;
+    height: 5rem;
+}
+
+.storefront-review-images {
+    margin-top: .85rem;
+}
+
 .storefront-review-field textarea::placeholder,
 .storefront-edit-form textarea::placeholder {
     color: #94a3b8;

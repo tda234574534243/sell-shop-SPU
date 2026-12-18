@@ -21,6 +21,7 @@ RUN mkdir -p \
         /var/www/html/sell-shop-SPU/media/image/Product_img \
         /var/www/html/sell-shop-SPU/media/image/avatars \
         /var/www/html/sell-shop-SPU/media/image/uploads \
+        /var/www/html/sell-shop-SPU/media/image/reviews \
         /var/lib/php/sessions \
     && chown root:www-data /var/www/html/sell-shop-SPU \
     && chmod 775 /var/www/html/sell-shop-SPU \
@@ -29,6 +30,7 @@ RUN mkdir -p \
         /var/www/html/sell-shop-SPU/media/image/Product_img \
         /var/www/html/sell-shop-SPU/media/image/avatars \
         /var/www/html/sell-shop-SPU/media/image/uploads \
+        /var/www/html/sell-shop-SPU/media/image/reviews \
         /var/www/html/sell-shop-SPU/public/DATA \
         /var/www/app-secrets
 

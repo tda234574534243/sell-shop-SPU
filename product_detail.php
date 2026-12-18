@@ -30,6 +30,7 @@
     }
 
     require_once 'model/m_comment.php';
+    require_once 'helper/review_images.php';
     $cm = new M_comment();
     $avg = $cm->getAverageRating($product['MaSP']);
     $commentsResult = $cm->getCommentsByProduct($product['MaSP']);
@@ -256,7 +257,7 @@
                             <?php endif; ?>
                         </p>
                     <?php else: ?>
-                        <form method="post" action="controller/c_comment.php" class="storefront-review-form" id="comment-form">
+                        <form method="post" action="controller/c_comment.php" class="storefront-review-form" id="comment-form" enctype="multipart/form-data">
                             <input type="hidden" name="action" value="add">
                             <input type="hidden" name="MaSP" value="<?= htmlspecialchars((string)$product['MaSP'], ENT_QUOTES, 'UTF-8') ?>">
 
@@ -280,6 +281,20 @@
                                 <p class="storefront-review-hint">Chia sẻ ngắn gọn về chất lượng, trải nghiệm sử dụng hoặc điểm cần lưu ý.</p>
                             </div>
 
+                            <div class="storefront-review-field">
+                                <label for="review-images">Ảnh minh chứng <span>(không bắt buộc)</span></label>
+                                <input
+                                    id="review-images"
+                                    class="storefront-review-file-input"
+                                    type="file"
+                                    name="ReviewImages[]"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    multiple
+                                >
+                                <p class="storefront-review-hint">Tối đa 3 ảnh JPG, PNG hoặc WebP; mỗi ảnh không quá 2 MB.</p>
+                                <div id="review-image-preview" class="storefront-review-image-preview" aria-live="polite"></div>
+                            </div>
+
                             <button type="submit" class="storefront-review-submit">
                                 <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
                                 Gửi đánh giá
@@ -299,6 +314,7 @@
                     <div class="storefront-review-list">
                         <?php foreach ($reviews as $review):
                             $reviewRating = (int)($review['Rating'] ?? 0);
+                            $reviewImages = review_decode_image_paths($review['ImagePaths'] ?? null);
                             $reviewTimestamp = strtotime((string)$review['CreatedAt']);
                             $reviewDateTime = $reviewTimestamp !== false ? date(DATE_ATOM, $reviewTimestamp) : (string)$review['CreatedAt'];
                             $reviewDateLabel = $reviewTimestamp !== false ? date('d/m/Y H:i', $reviewTimestamp) : (string)$review['CreatedAt'];
@@ -333,6 +349,16 @@
 
                                     <?php if (trim((string)$review['Content']) !== ''): ?>
                                         <p class="storefront-review-text"><?= nl2br(htmlspecialchars((string)$review['Content'], ENT_QUOTES, 'UTF-8')) ?></p>
+                                    <?php endif; ?>
+
+                                    <?php if ($reviewImages): ?>
+                                        <div class="storefront-review-images" aria-label="Ảnh minh chứng trong đánh giá">
+                                            <?php foreach ($reviewImages as $imageIndex => $imagePath): ?>
+                                                <a href="<?= htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
+                                                    <img src="<?= htmlspecialchars($imagePath, ENT_QUOTES, 'UTF-8') ?>" alt="Ảnh minh chứng <?= $imageIndex + 1 ?>" loading="lazy">
+                                                </a>
+                                            <?php endforeach; ?>
+                                        </div>
                                     <?php endif; ?>
 
                                     <?php if ($review['isOwner'] || $viewerIsAdmin): ?>
@@ -378,6 +404,27 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        var imageInput = document.getElementById('review-images');
+        var imagePreview = document.getElementById('review-image-preview');
+        if (imageInput && imagePreview) {
+            var previewUrls = [];
+            imageInput.addEventListener('change', function () {
+                previewUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+                previewUrls = [];
+                imagePreview.replaceChildren();
+
+                Array.prototype.forEach.call(imageInput.files, function (file) {
+                    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return;
+                    var url = URL.createObjectURL(file);
+                    previewUrls.push(url);
+                    var image = document.createElement('img');
+                    image.src = url;
+                    image.alt = file.name;
+                    imagePreview.appendChild(image);
+                });
+            });
+        }
+
         var ratingWidget = document.querySelector('[data-rating-widget]');
         if (!ratingWidget) return;
 

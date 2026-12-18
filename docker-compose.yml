@@ -31,7 +31,7 @@ services:
     command:
       - sh
       - -c
-      - chown -R www-data:www-data /var/www/html/sell-shop-SPU/public/DATA /var/www/html/sell-shop-SPU/media/image/uploads /var/lib/php/sessions && exec apache2-foreground
+      - chown -R www-data:www-data /var/www/html/sell-shop-SPU/public/DATA /var/www/html/sell-shop-SPU/media/image/uploads /var/www/html/sell-shop-SPU/media/image/reviews /var/lib/php/sessions && exec apache2-foreground
     environment:
       DB_HOST: db
       DB_PORT: 3306
@@ -60,6 +60,7 @@ services:
       - app-product-images:/var/www/html/sell-shop-SPU/media/image/Product_img
       - app-avatars:/var/www/html/sell-shop-SPU/media/image/avatars
       - app-uploads:/var/www/html/sell-shop-SPU/media/image/uploads
+      - app-review-images:/var/www/html/sell-shop-SPU/media/image/reviews
       - app-page-data:/var/www/html/sell-shop-SPU/public/DATA
       - app-php-sessions:/var/lib/php/sessions
       - ./chatbot_settings.json:/var/www/html/sell-shop-SPU/chatbot_settings.json
@@ -178,5 +179,6 @@ volumes:
   app-product-images:
   app-avatars:
   app-uploads:
+  app-review-images:
   app-page-data:
   app-php-sessions:

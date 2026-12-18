@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once '../model/m_comment.php';
+require_once __DIR__ . '/../helper/review_images.php';
 
 $action = $_POST['action'] ?? $_GET['action'] ?? '';
 $productValue = $_POST['MaSP'] ?? $_GET['MaSP'] ?? '';
@@ -17,6 +18,7 @@ $isAdmin = (isset($_SESSION['levelID']) && $_SESSION['levelID'] == 1);
 switch ($action) {
     case 'add':
         if (!$userId) { header('Location: ../signIn.php'); exit; }
+        $uploadedImages = [];
         $redirectToProduct .= '#write-review';
         if ($product === '') {
             $_SESSION['toast'] = [
@@ -79,7 +81,8 @@ switch ($action) {
                 throw new InvalidArgumentException('Hãy nhập bình luận hoặc chọn số sao.');
             }
 
-            if (!$model->addComment($product, $userId, $content, $rating)) {
+            $uploadedImages = review_store_uploaded_images($_FILES['ReviewImages'] ?? null);
+            if (!$model->addComment($product, $userId, $content, $rating, $uploadedImages)) {
                 throw new RuntimeException('Không thể lưu đánh giá.');
             }
 
@@ -91,6 +94,7 @@ switch ($action) {
             ];
             $redirectToProduct = '../product_detail.php?id=' . rawurlencode($product) . '#review-list';
         } catch (InvalidArgumentException $e) {
+            review_remove_uploaded_images($uploadedImages);
             $_SESSION['toast'] = [
                 'title' => 'Lỗi',
                 'message' => $e->getMessage(),
@@ -98,6 +102,7 @@ switch ($action) {
                 'duration' => 4000
             ];
         } catch (RuntimeException $e) {
+            review_remove_uploaded_images($uploadedImages);
             error_log('Comment submit failed: ' . $e->getMessage());
             $_SESSION['toast'] = [
                 'title' => 'Lỗi',
@@ -172,7 +177,11 @@ switch ($action) {
     case 'delete':
         if (!$userId) { header('Location: ../signIn.php'); exit; }
         $redirectToProduct .= '#review-list';
+        $comment = $model->getCommentById($id);
         $ok = $model->deleteComment($id, $userId, $isAdmin);
+        if ($ok && $comment) {
+            review_remove_uploaded_images(review_decode_image_paths($comment['ImagePaths'] ?? null));
+        }
         header('Location: ' . $redirectToProduct, true, 303);
         exit;
 

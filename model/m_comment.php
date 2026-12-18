@@ -1,5 +1,6 @@
 <?php
 require_once 'm_database.php';
+require_once __DIR__ . '/../helper/review_images.php';
 
 class M_comment extends M_database {
     public function __construct() {
@@ -11,12 +12,24 @@ class M_comment extends M_database {
             MaTK INT NOT NULL,
             Content TEXT,
             Rating TINYINT NULL,
+            ImagePaths TEXT NULL,
             Hidden TINYINT(1) NOT NULL DEFAULT 0,
             CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             UpdatedAt TIMESTAMP NULL
         )";
         $this->setQuery($sql);
-        $this->excuteQuery();
+        if (!$this->excuteQuery()) {
+            throw new RuntimeException('Không thể khởi tạo bảng đánh giá.');
+        }
+
+        $conn = $this->getConnection();
+        $imageColumn = $conn->query("SHOW COLUMNS FROM Comments LIKE 'ImagePaths'");
+        if ($imageColumn === false) {
+            throw new RuntimeException('Không thể kiểm tra cấu trúc ảnh đánh giá.');
+        }
+        if ($imageColumn->num_rows === 0 && !$conn->query('ALTER TABLE Comments ADD COLUMN ImagePaths TEXT NULL')) {
+            throw new RuntimeException('Không thể nâng cấp cấu trúc ảnh đánh giá.');
+        }
     }
 
     public function productExists($MaSP) {
@@ -69,20 +82,34 @@ class M_comment extends M_database {
         return $result && $result->num_rows > 0;
     }
 
-    public function addComment($MaSP, $MaTK, $content, $rating = null) {
+    public function addComment($MaSP, $MaTK, $content, $rating = null, array $imagePaths = []) {
         if (
             !$this->productExists($MaSP)
             || !$this->userCanReview($MaSP, $MaTK)
             || $this->userHasComment($MaSP, $MaTK)
             || (trim($content) === '' && $rating === null)
             || ($rating !== null && ($rating < 1 || $rating > 5))
+            || count($imagePaths) > 3
         ) {
             return false;
         }
+        foreach ($imagePaths as $imagePath) {
+            if (!review_image_is_valid_public_path($imagePath)) {
+                return false;
+            }
+        }
+
+        $imagePathsJson = json_encode($imagePaths, JSON_UNESCAPED_SLASHES);
+        if ($imagePathsJson === false) {
+            throw new RuntimeException('Không thể mã hóa ảnh đánh giá.');
+        }
 
         $conn = $this->getConnection();
-        $stmt = $conn->prepare("INSERT INTO Comments (MaSP, MaTK, Content, Rating) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param('sisi', $MaSP, $MaTK, $content, $rating);
+        $stmt = $conn->prepare("INSERT INTO Comments (MaSP, MaTK, Content, Rating, ImagePaths) VALUES (?, ?, ?, ?, ?)");
+        if ($stmt === false) {
+            throw new RuntimeException('Không thể tạo câu lệnh lưu đánh giá.');
+        }
+        $stmt->bind_param('sisis', $MaSP, $MaTK, $content, $rating, $imagePathsJson);
         return $stmt->execute();
     }
 
@@ -168,7 +195,7 @@ class M_comment extends M_database {
             $stmt = $conn->prepare("DELETE FROM Comments WHERE id = ? AND MaTK = ?");
             $stmt->bind_param('ii', $id, $MaTK);
         }
-        return $stmt->execute();
+        return $stmt->execute() && $stmt->affected_rows > 0;
     }
 
     public function setHidden($id, $MaTK, $hidden = 1, $isAdmin = false) {

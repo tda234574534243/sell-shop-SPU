@@ -44,6 +44,7 @@ Quản lý sản phẩm, đơn hàng và nội dung cửa hàng trong một ứn
 | Khu vực | Chức năng |
 | --- | --- |
 | 🛒 Cửa hàng | Duyệt và tìm sản phẩm, giỏ hàng, wishlist, voucher, thanh toán và theo dõi đơn hàng |
+| ⭐ Đánh giá | Khách đã mua có thể đánh giá sản phẩm kèm tối đa 3 ảnh minh chứng |
 | 🧑‍💼 Quản trị | Quản lý dữ liệu cửa hàng, tài khoản, đơn hàng, thông báo và cài đặt |
 | 🧱 Page Editor | Tạo trang và sắp xếp block nội dung; hỗ trợ undo/redo |
 | 📊 Báo cáo | Thống kê doanh thu, sản phẩm và người dùng trực tuyến |
