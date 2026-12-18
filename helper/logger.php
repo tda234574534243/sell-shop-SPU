@@ -1,7 +1,7 @@
 <?php
 /**
  * Central logger used by the application.
- * Writes to logs/actions.log and registers basic error/exception handlers.
+ * Writes application logs and registers basic error/exception handlers.
  */
 if (session_status() === PHP_SESSION_NONE) {
     @session_start();
@@ -42,6 +42,21 @@ function log_action($level, $message, $meta = []) {
     if ($metaStr !== '') $line .= ' ' . $metaStr;
     $line .= PHP_EOL;
     @file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
+
+    $event = [
+        '@timestamp' => date(DATE_ATOM),
+        'service' => 'sellshop',
+        'level' => strtoupper((string)$level),
+        'user' => $user,
+        'ip' => $ip,
+        'uri' => $uri,
+        'message' => (string)$message,
+        'meta' => (object)$meta
+    ];
+    $json = json_encode($event, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    if ($json !== false) {
+        @file_put_contents($dir . DIRECTORY_SEPARATOR . 'actions.jsonl', $json . PHP_EOL, FILE_APPEND | LOCK_EX);
+    }
 }
 
 // Error/exception handlers

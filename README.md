@@ -206,4 +206,5 @@ sell-shop-SPU/
 - [Hướng dẫn VNPay](vnpay_php/README.md)
 - [Thiết lập thống kê](STATISTIC_SETUP.md)
 - [Hướng dẫn Redis](redis/README.md)
+- [Thiết lập Elasticsearch, Logstash và Kibana](ELK_SETUP.md)
 
